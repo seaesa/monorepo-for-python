@@ -1,0 +1,7 @@
+# Accepted vulnerabilities. Each entry needs a reason and an expiry; the scan fails again after
+# `ignoreUntil`, so the exception gets re-checked instead of living forever.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx" # package: short description
+# ignoreUntil = 2027-01-01
+# reason = "Why it does not reach production, and what unblocks the fix."

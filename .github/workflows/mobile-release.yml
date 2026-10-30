@@ -1,0 +1,71 @@
+name: Mobile release
+
+# release.yml calls this after release-please tags `v1.2.3` (a pushed tag works too) → EAS builds a store-ready AAB + IPA (production) and an installable APK
+# (preview), then attaches all three to the GitHub Release of that tag.
+# Required secrets: EXPO_TOKEN (expo.dev → access tokens), EAS_PROJECT_ID.
+# Signing credentials are managed by EAS (`eas credentials`), never stored in the repo.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version (X.Y.Z)
+        required: true
+  workflow_call: # from release.yml: tags pushed by GITHUB_TOKEN do not trigger workflows
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      EXPO_TOKEN:
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+      TAG: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # 8.2.1
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build production (AAB + IPA) and preview (APK)
+        run: |
+          eas build --profile production --platform all --non-interactive --wait --json > production.json
+          eas build --profile preview --platform android --non-interactive --wait --json > preview.json
+
+      - name: Download artifacts
+        run: |
+          mkdir -p dist
+          url() { jq -r ".[] | select(.platform == \"$2\") | .artifacts.buildUrl" "$1"; }
+          curl -fsSL "$(url production.json ANDROID)" -o "dist/app-${TAG}.aab"
+          curl -fsSL "$(url production.json IOS)" -o "dist/app-${TAG}.ipa"
+          curl -fsSL "$(url preview.json ANDROID)" -o "dist/app-${TAG}.apk"
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          tag_name: ${{ env.TAG }}
+          generate_release_notes: true
+          files: apps/mobile/dist/*

@@ -1,0 +1,18 @@
+# API fuzzing (`pnpm --filter api fuzz`, CI job `api`): Schemathesis generates requests from
+# /openapi.json and fails on 5xx, responses that break the schema, and valid input the API
+# rejects. Silence a check per operation only with a reason; never disable one globally.
+
+[checks]
+# TRACE/CONNECT answer 405 without an `Allow` header from the ASGI server, not from our code.
+unsupported_method.enabled = false
+
+[[operations]]
+# A cursor is opaque: only values the API issued are valid, which a schema cannot express.
+include-path-regex = "^/api/v1/todos$"
+include-method = "GET"
+checks.positive_data_acceptance.enabled = false
+
+[[operations]]
+# `EmailStr` refuses special-use domains (`.test`, `.invalid`) that the `email` format allows.
+include-path-regex = "^/api/v1/auth/"
+checks.positive_data_acceptance.enabled = false

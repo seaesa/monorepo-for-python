@@ -1,0 +1,26 @@
+# Shared by every workflow (and identical in both monorepos): the toolchain comes from
+# mise.toml, so CI runs the exact Node, pnpm and CLI versions developers run locally.
+name: Setup
+description: Install the mise toolchain and the pnpm workspace.
+inputs:
+  install:
+    description: Run `pnpm install --frozen-lockfile`.
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      with:
+        cache: true
+    - name: pnpm store path
+      id: pnpm
+      shell: bash
+      run: echo "store=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      with:
+        path: ${{ steps.pnpm.outputs.store }}
+        key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: pnpm-${{ runner.os }}-
+    - if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile

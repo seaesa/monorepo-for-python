@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+/* Design tokens shared with mobile — edit packages/theme/src/tokens.ts, never here. */
+@import '@repo/theme/web.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Layout sizes the spacing scale has no step for get a name here (`--spacing-viewer: 75vh;`
+     gives h-viewer), never h-[75vh] in a component (shadcn/no-arbitrary-values). Colours stay
+     in @repo/theme. */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

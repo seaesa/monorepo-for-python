@@ -1,0 +1,33 @@
+name: Release
+
+# release-please keeps a release PR open from Conventional Commits on main (version bump +
+# CHANGELOG.md). Merging it tags vX.Y.Z, creates the GitHub release and starts the mobile build.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tags and GitHub releases
+      pull-requests: write # the release PR
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+
+  mobile:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    uses: ./.github/workflows/mobile-release.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    permissions:
+      contents: write # mobile-release attaches the preview APK to the GitHub release
+    secrets:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

@@ -1,0 +1,6 @@
+{
+  "text": "Typography: shadcn ships no type component, only docs classes.",
+  "text-link": "A Next Link with the text look; shadcn's Button link variant is a button, not inline text.",
+  "centered-screen": "A full-height centred page frame; shadcn has no page layout part.",
+  "top-bar": "The app's header strip; shadcn has no header part."
+}

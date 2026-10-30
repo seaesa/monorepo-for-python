@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["uv", "uvx", "shadcn"],
+  "ignore": ["packages/api-client/src/gen/**"],
+  "workspaces": {
+    ".": {
+      "entry": ["tools/agent/*.mjs"]
+    },
+    "apps/web": {
+      "entry": ["src/app/**/*.{ts,tsx}", "e2e/*.e2e-spec.ts"],
+      "ignore": ["src/components/{ui,reui}/**"]
+    },
+    "apps/mobile": {
+      "ignore": ["src/components/ui/**"]
+    }
+  },
+  "ignoreDependencies": [
+    "@cspell/dict-companies",
+    "@cspell/dict-fullstack",
+    "@cspell/dict-software-terms",
+    "@cspell/dict-vi-vn",
+    "@repo/typescript-config",
+    "pnpm"
+  ]
+}
