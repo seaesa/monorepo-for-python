@@ -7,27 +7,60 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "ui:add": "node ../../tools/lint/ui-lock.mjs exec shadcn add"
   },
   "dependencies": {
-    "@hugeicons/core-free-icons": "^4.4.0",
+    "@base-ui/react": "^1.9.0",
+    "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "^1.1.10",
-    "@workspace/ui": "workspace:*",
-    "next": "16.4.3",
+    "@repo/api-client": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/i18n": "workspace:*",
+    "@repo/theme": "workspace:*",
+    "@sentry/nextjs": "^11.20.0",
+    "@t3-oss/env-nextjs": "^0.13.11",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-table": "9.3.1",
+    "axios": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "^0.5.2",
+    "i18next": "catalog:",
+    "next": "16.4.6",
     "next-themes": "^0.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "nuqs": "^2.10.3",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
+    "react-i18next": "catalog:",
+    "shadcn": "^4.23.1",
+    "sonner": "^2.0.8",
+    "tw-animate-css": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@workspace/eslint-config": "workspace:^",
-    "@workspace/typescript-config": "workspace:*",
-    "eslint": "^10",
-    "typescript": "^5"
+    "@repo/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/react-query-devtools": "^5.108.4",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "^19.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  },
+  "typeCoverage": {
+    "atLeast": 98.5,
+    "strict": true,
+    "ignoreCatch": true,
+    "ignoreFiles": [
+      "**/gen/**",
+      "**/components/ui/**",
+      "**/components/reui/**",
+      "**/*.d.ts",
+      ".next/**",
+      ".expo/**"
+    ]
   }
 }

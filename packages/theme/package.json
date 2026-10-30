@@ -1,0 +1,39 @@
+{
+  "name": "@repo/theme",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate.ts && oxfmt src/generated",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./colors": "./src/generated/colors.ts",
+    "./web.css": "./src/generated/web.css",
+    "./native.css": "./src/generated/native.css"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/culori": "^4.0.1",
+    "@types/node": "catalog:",
+    "culori": "^4.0.2",
+    "typescript": "catalog:"
+  },
+  "typeCoverage": {
+    "atLeast": 99.5,
+    "strict": true,
+    "ignoreCatch": true,
+    "ignoreFiles": [
+      "**/gen/**",
+      "**/components/ui/**",
+      "**/*.d.ts",
+      ".next/**",
+      ".expo/**"
+    ]
+  }
+}

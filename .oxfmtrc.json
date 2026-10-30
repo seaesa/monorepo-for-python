@@ -1,0 +1,71 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "endOfLine": "lf",
+  "singleQuote": true,
+  "semi": true,
+  "trailingComma": "all",
+  "sortPackageJson": false,
+  "sortImports": {
+    "internalPattern": ["@repo/", "@/"],
+    "customGroups": [
+      {
+        "groupName": "repo",
+        "elementNamePattern": ["@repo/**"]
+      },
+      {
+        "groupName": "alias",
+        "elementNamePattern": ["@/**"]
+      }
+    ],
+    "groups": [
+      "side_effect",
+      "builtin",
+      "external",
+      "repo",
+      "alias",
+      ["parent", "sibling", "index"],
+      "unknown"
+    ],
+    "newlinesBetween": true
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./apps/web/src/styles/globals.css",
+          "functions": ["cn", "cva"]
+        }
+      }
+    },
+    {
+      "files": ["apps/mobile/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./apps/mobile/src/global.css",
+          "functions": ["cn", "cva"]
+        }
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/.expo/**",
+    "**/.next/**",
+    "**/.turbo/**",
+    "**/.venv/**",
+    "**/coverage/**",
+    "**/dist/**",
+    "**/generated/**",
+    "apps/api/**",
+    "apps/mobile/expo-env.d.ts",
+    "apps/mobile/src/components/ui/**",
+    "apps/mobile/src/uniwind-types.d.ts",
+    "apps/web/next-env.d.ts",
+    "apps/web/src/components/ui/**",
+    "apps/web/src/components/reui/**",
+    "packages/api-client/src/gen/**",
+    "pnpm-lock.yaml"
+  ]
+}

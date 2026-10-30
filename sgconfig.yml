@@ -1,0 +1,10 @@
+# ast-grep: structural rules oxlint, ruff and import-linter cannot express. Identical in both repos.
+#   pnpm lint:ast   (scan, then the rule tests in tools/ast-grep/tests)
+ruleDirs:
+  - tools/ast-grep/rules
+testConfigs:
+  - testDir: tools/ast-grep/tests
+# One parser for all TypeScript, so a rule covers .ts and .tsx alike (each language otherwise
+# only sees its own extension and a rule silently skips the other half).
+languageGlobs:
+  tsx: ['*.ts', '*.mts', '*.cts']

@@ -43,3 +43,30 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.serena
+.codegraph
+.omo
+.omc
+!.env.development
+!.env.test
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# tooling
+.playwright-mcp/
+
+# agent skills: restored from skills-lock.json and pnpm (`pnpm skills:install`)
+.agents/skills/
+.claude/skills/
+
+# Superpowers scratch workspace
+.superpowers/
+
+coverage.xml

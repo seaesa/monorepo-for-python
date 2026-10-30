@@ -1,0 +1,6 @@
+# zizmor (GitHub Actions security audit), run in CI by security.yml.
+rules:
+  self-repository:
+    # `$/` paths for local actions are new; `./` keeps the workflows readable by actionlint and
+    # older runners, and local actions come from the same commit either way.
+    disable: true

@@ -1,0 +1,31 @@
+# Reviewers requested automatically. Later lines win. Replace with teams as the project grows,
+# e.g. `/apps/mobile/ @org/mobile`.
+* @seaesa
+
+# Public API and shared rules: every app depends on these.
+/apps/api/src/app/core/ @seaesa
+/apps/api/migrations/ @seaesa
+/packages/api-client/openapi.json @seaesa
+/packages/i18n/ @seaesa
+/.github/ @seaesa
+/AGENTS.md @seaesa
+/docs/ @seaesa
+
+# Gates and their settings. An agent can edit them like any file, so read every change to these.
+/.claude/ @seaesa
+/tools/ @seaesa
+/.oxlintrc.json @seaesa
+/.oxfmtrc.json @seaesa
+/.dependency-cruiser.cjs @seaesa
+/.jscpd.json @seaesa
+/knip.json @seaesa
+/cspell.json @seaesa
+/lefthook.yml @seaesa
+/commitlint.config.ts @seaesa
+/structure.config.json @seaesa
+/env.config.json @seaesa
+/sgconfig.yml @seaesa
+/packages/typescript-config/ @seaesa
+**/.squawk.toml @seaesa
+**/tsconfig*.json @seaesa
+/apps/api/pyproject.toml @seaesa

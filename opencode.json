@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "shadcn": {
+      "type": "local",
+      "command": ["pnpm", "--dir", "apps/web", "exec", "shadcn", "mcp"],
+      "enabled": true
+    },
+    "reui": {
+      "type": "remote",
+      "url": "https://mcp.reui.io/api/mcp",
+      "enabled": true
+    }
+  }
+}

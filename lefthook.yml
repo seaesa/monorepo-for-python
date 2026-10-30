@@ -1,0 +1,62 @@
+# Git hooks, identical in both monorepos. Installed by `pnpm install` (root `prepare`).
+# Never bypass with --no-verify: CI runs the same gates and will fail anyway.
+output:
+  - failure
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: mise x -- gitleaks git --pre-commit --staged --no-banner --redact
+    - name: format
+      glob: '*.{js,mjs,cjs,ts,tsx,json,jsonc,md,yml,yaml,css}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: '*.{js,mjs,cjs,ts,tsx}'
+      run: pnpm exec oxlint --fix {staged_files}
+      stage_fixed: true
+    - name: structure
+      run: node tools/lint/structure.mjs {staged_files}
+    - name: ast-grep
+      glob: '*.{ts,tsx,py}'
+      run: pnpm exec ast-grep scan {staged_files}
+    - name: prisma
+      glob: 'apps/api/prisma/schema.prisma'
+      run: pnpm --filter api db:lint:schema
+    - name: env
+      glob: '{**/.env.*,**/env.ts,**/config.py,**/app.config.ts,**/next.config.ts,env.config.json}'
+      run: node tools/lint/env-check.mjs
+    - name: workspaces
+      glob: '{**/package.json,**/vitest.config.*,**/pyproject.toml,env.config.json}'
+      run: node tools/lint/workspace-check.mjs
+    - name: spell
+      run: pnpm exec cspell --no-progress --no-must-find-files {staged_files}
+    - name: python
+      root: 'apps/api/'
+      glob: '*.py'
+      run: uv run ruff check --fix {staged_files} && uv run ruff format {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck
+      run: pnpm typecheck
+    - name: deps
+      run: pnpm lint:deps
+    - name: dead-code
+      run: pnpm lint:dead
+    - name: packages
+      run: pnpm lint:pkg
+    - name: ui-lock
+      run: pnpm lint:ui
+    - name: structure
+      run: pnpm lint:structure
+    - name: env
+      run: pnpm lint:env

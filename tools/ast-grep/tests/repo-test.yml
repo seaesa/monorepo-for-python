@@ -1,0 +1,75 @@
+id: py-service-no-query
+valid:
+  - 'from sqlalchemy.ext.asyncio import AsyncSession'
+  - 'from sqlalchemy.exc import IntegrityError'
+  - 'from app.modules.todos.repository import TodoRepository'
+invalid:
+  - 'from sqlalchemy import select'
+  - 'from sqlalchemy.orm import selectinload'
+  - 'from sqlalchemy.sql import func'
+---
+id: query-key-from-factory
+valid:
+  - 'useQuery(tasksQuery(filters));'
+  - 'useQuery({ ...tasksQuery(filters), enabled });'
+  - 'queryClient.invalidateQueries({ queryKey: taskKeys.all });'
+invalid:
+  - "useQuery({ queryKey: ['tasks', id], queryFn: () => getTask(id) });"
+  - "queryClient.invalidateQueries({ queryKey: ['tasks'] });"
+---
+id: schema-no-z-any
+valid:
+  - 'const Body = z.object({ title: z.string() });'
+  - 'const Raw = z.unknown();'
+invalid:
+  - 'const Body = z.object({ meta: z.any() });'
+---
+id: test-no-sleep
+valid:
+  - 'jest.useFakeTimers(); jest.advanceTimersByTime(1000);'
+  - 'await waitFor(() => expect(spy).toHaveBeenCalled());'
+invalid:
+  - 'await new Promise((r) => setTimeout(r, 100));'
+  - 'await new Promise((resolve) => { setTimeout(resolve, 50); });'
+---
+id: web-route-no-use-client
+valid:
+  - 'export default function Page() { return <Tasks />; }'
+  - "const label = 'use client';"
+invalid:
+  - "'use client';\nexport default function Page() { return null; }"
+  - "\"use client\";\nexport default function Layout() { return null; }"
+---
+id: i18n-no-default-value
+valid:
+  - "t('contracts.title');"
+  - "t('items', { count: 2 });"
+invalid:
+  - "t('contracts.title', { defaultValue: 'Contracts' });"
+  - "i18n.t('errors.unknown', { defaultValue: 'Oops' });"
+---
+id: i18n-no-empty-message
+valid:
+  - "export const vi = { common: { retry: 'Thử lại' } };"
+invalid:
+  - "export const vi = { common: { retry: '' } };"
+  - "export const vi = { common: { retry: '  ' } };"
+---
+id: app-route-from-map
+valid:
+  - 'router.push(routes.todos());'
+  - "const parts = path.split('/');"
+  - "const DISPLAY = 'dd/MM/yyyy';"
+  - '<Image src="/brand/logo.png" />;'
+  - "type Props = PageProps<'/reset-password'>;"
+  - 'router.push(routes.todo(id));'
+  - 'const label = `${count} items`;'
+invalid:
+  - "router.push('/todos');"
+  - "router.replace('/');"
+  - '<Link href="/login" />;'
+  - '<Redirect href="/" />;'
+  - "redirect('/todos');"
+  - 'const href = `/todos/${id}`;'
+  - 'const href = `${routes.todos()}/${id}`;'
+  - "const href = routes.todos() + '?status=done';"

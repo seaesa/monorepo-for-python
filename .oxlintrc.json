@@ -1,0 +1,188 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./tools/lint/oxlint.base.json"],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/.expo/**",
+    "**/.turbo/**",
+    "**/coverage/**",
+    "**/gen/**",
+    "**/generated/**",
+    "**/*.d.ts",
+    "apps/api/**",
+    "apps/*/src/components/ui/**",
+    "apps/web/src/components/reui/**",
+    "apps/mobile/android/**",
+    "apps/mobile/ios/**"
+  ],
+  "rules": {
+    "repo/preferred-library": [
+      "error",
+      {
+        "allow": {
+          "axios": ["packages/api-client/", "packages/core/src/lib/"]
+        }
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["packages/core/src/**"],
+      "rules": {
+        "repo/hook-file": [
+          "error",
+          {
+            "allowFiles": ["/(hooks|forms|store)\\.ts$"]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/core/src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "HTTP goes through the generated client via a @repo/core hook."
+          },
+          {
+            "name": "window",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "document",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "navigator",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "location",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "localStorage",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "sessionStorage",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "indexedDB",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "packages/core runs on web and React Native: inject the platform API from the app (see setupCore)."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/*/src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "HTTP goes through the generated client via a @repo/core hook."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/mobile/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@hugeicons/core-free-icons",
+                "message": "Metro does not tree-shake: import each icon, e.g. `import Delete02Icon from \"@hugeicons/core-free-icons/Delete02Icon\"`."
+              },
+              {
+                "name": "react-native",
+                "importNames": [
+                  "Text",
+                  "TextInput",
+                  "Button",
+                  "Switch",
+                  "Pressable",
+                  "TouchableOpacity",
+                  "TouchableHighlight",
+                  "TouchableWithoutFeedback",
+                  "Modal"
+                ],
+                "message": "Use the React Native Reusables component from @/components/ui (add with `npx @react-native-reusables/cli add`)."
+              },
+              {
+                "name": "@tanstack/react-query",
+                "importNames": [
+                  "useQuery",
+                  "useQueries",
+                  "useSuspenseQuery",
+                  "useSuspenseQueries",
+                  "useInfiniteQuery",
+                  "useSuspenseInfiniteQuery",
+                  "useMutation",
+                  "queryOptions",
+                  "infiniteQueryOptions"
+                ],
+                "message": "Server data goes through a hook in @repo/core/<feature> (hooks.ts); apps only render it."
+              },
+              {
+                "name": "@repo/api-client/query",
+                "message": "Apps render data from @repo/core hooks and forms; generated query options and Zod schemas are core's input."
+              },
+              {
+                "name": "@repo/api-client/zod",
+                "message": "Apps render data from @repo/core hooks and forms; generated query options and Zod schemas are core's input."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@tanstack/react-query",
+                "importNames": [
+                  "useQuery",
+                  "useQueries",
+                  "useSuspenseQuery",
+                  "useSuspenseQueries",
+                  "useInfiniteQuery",
+                  "useSuspenseInfiniteQuery",
+                  "useMutation",
+                  "queryOptions",
+                  "infiniteQueryOptions"
+                ],
+                "message": "Server data goes through a hook in @repo/core/<feature> (hooks.ts); apps only render it."
+              },
+              {
+                "name": "@repo/api-client/query",
+                "message": "Apps render data from @repo/core hooks and forms; generated query options and Zod schemas are core's input."
+              },
+              {
+                "name": "@repo/api-client/zod",
+                "message": "Apps render data from @repo/core hooks and forms; generated query options and Zod schemas are core's input."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

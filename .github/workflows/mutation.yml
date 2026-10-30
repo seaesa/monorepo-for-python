@@ -1,0 +1,85 @@
+name: Mutation
+
+# Can the tests fail? Coverage only proves code ran; mutmut breaks the changed module code
+# (`>` to `>=`, dropped calls, ...) and expects a test to fail. Only modules this PR changes.
+on:
+  pull_request:
+    paths: ['apps/api/src/app/modules/**/*.py']
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (mutmut)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      # Floor = the full-run score when this gate was added (98.4%), rounded down.
+      # Raise it as tests grow, never lower it.
+      MIN_SCORE: '98'
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          install: 'false'
+      - name: Changed modules
+        id: changed
+        env:
+          BASE: origin/${{ github.base_ref }}
+        # mutmut mutates function bodies only, so files without a def have no mutants.
+        run: |
+          modules=$(git diff --name-only --diff-filter=AMR "$BASE"...HEAD -- 'src/app/modules/*.py' \
+            | grep -vE '/(models|provider|__init__)\.py$' \
+            | while read -r file; do grep -q 'def ' "../../$file" && echo "$file"; done \
+            | sed -E 's#^apps/api/src/##; s#\.py$##; s#/#.#g' | paste -sd' ' -)
+          echo "modules=$modules" >> "$GITHUB_OUTPUT"
+          echo "Mutating: ${modules:-nothing}"
+      - if: steps.changed.outputs.modules != ''
+        run: uv sync --locked
+      - if: steps.changed.outputs.modules != ''
+        env:
+          MODULES: ${{ steps.changed.outputs.modules }}
+        run: |
+          patterns=()
+          for module in $MODULES; do patterns+=("$module.*"); done
+          uv run mutmut run --max-children 4 "${patterns[@]}"
+      - name: Score is at or above the floor
+        if: steps.changed.outputs.modules != ''
+        env:
+          MODULES: ${{ steps.changed.outputs.modules }}
+        run: |
+          uv run mutmut results --all true | awk -v min="$MIN_SCORE" -v modules="$MODULES" '
+            BEGIN { n = split(modules, list, " ") }
+            {
+              name = $1; sub(/:$/, "", name)
+              for (i = 1; i <= n; i++) if (index(name, list[i] ".") == 1) { status[$NF]++; total++; break }
+            }
+            END {
+              if (total == 0) { print "No mutants in the changed modules."; exit 0 }
+              killed = status["killed"] + status["timeout"]
+              score = 100 * killed / total
+              printf "Mutation score %.2f%% (%d killed of %d)\n", score, killed, total
+              if (score < min) { printf "Below the floor of %s%%. Add assertions that fail when the code changes.\n", min; exit 1 }
+            }'

@@ -1,0 +1,166 @@
+{
+  "$comment": "Where each kind of file lives. Checked by tools/lint/structure.mjs; see tools/README.md. A file that fits nowhere means the code belongs somewhere that already exists.",
+  "ignore": ["packages/api-client/src/gen/**", "packages/theme/src/generated/*"],
+  "allow": [
+    {
+      "files": "{.dependency-cruiser.cjs,.dockerignore,.editorconfig,.git-blame-ignore-revs,.gitignore,.jscpd.json,.oxfmtrc.json,.oxlintrc.json,.release-please-manifest.json,AGENTS.md,CLAUDE.md,README.md,commitlint.config.ts,cspell.json,docker-compose.yml,docker-compose.full.yml,env.config.json,knip.json,lefthook.yml,mise.toml,osv-scanner.toml,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,release-please-config.json,renovate.json,sgconfig.yml,structure.config.json,tsconfig.json,turbo.json}",
+      "why": "repo root: tool configs only"
+    },
+    { "files": ".claude/settings.json", "why": "agent hooks" },
+    {
+      "files": "{.mcp.json,opencode.json,.vscode/mcp.json,skills-lock.json}",
+      "why": "agent MCP servers and skills lock"
+    },
+    { "files": ".cspell/project-words.txt", "why": "project words" },
+    { "files": ".vscode/{extensions,settings}.json", "why": "editor settings" },
+    { "files": ".github/{CODEOWNERS,pull_request_template.md,zizmor.yml}", "why": "GitHub" },
+    {
+      "files": ".github/{actions/*/action.yml,ISSUE_TEMPLATE/*.yml,workflows/*.yml}",
+      "why": "GitHub"
+    },
+    { "files": "tools/README.md", "why": "shared tooling" },
+    { "files": "tools/{agent,lint,sync}/*.{mjs,sh,json}", "why": "shared tooling" },
+    { "files": "tools/ast-grep/{rules,tests}/*.yml", "why": "ast-grep rules" },
+    {
+      "files": "docs/{adding-a-feature,architecture,conventions,deployment,testing}.md",
+      "why": "topic guides"
+    },
+    { "files": "docs/adr/{README,template}.md", "why": "ADR index" },
+    { "files": "docs/adr/[0-9][0-9][0-9][0-9]-*.md", "why": "one decision per numbered ADR" },
+
+    {
+      "files": "apps/api/{.dockerignore,.env.development,.env.example,.env.test,.gitignore,.python-version,.squawk.toml,AGENTS.md,CLAUDE.md,Dockerfile,README.md,alembic.ini,package.json,pyproject.toml,schemathesis.toml,uv.lock}",
+      "why": "api root: configs"
+    },
+    { "files": "apps/api/migrations/{env.py,script.py.mako}", "why": "Alembic" },
+    {
+      "files": "apps/api/migrations/versions/[0-9][0-9][0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9][0-9][0-9]-*_*.py",
+      "why": "pnpm db:revision output"
+    },
+    { "files": "apps/api/scripts/*.{py,sh}", "why": "api build/CI scripts" },
+    {
+      "files": "apps/api/src/app/{__init__,cli,main,worker}.py",
+      "why": "entry points; new code goes in a module, core or shared"
+    },
+    {
+      "files": "apps/api/src/app/core/*.py",
+      "why": "infrastructure (db, config, security, mail, realtime)"
+    },
+    {
+      "files": "apps/api/src/app/core/templates/email.{html,txt}.j2",
+      "why": "The one layout every transactional email renders through"
+    },
+    { "files": "apps/api/src/app/shared/*.py", "why": "small cross-module building blocks" },
+    { "files": "apps/api/src/app/modules/__init__.py", "why": "module registry" },
+    {
+      "files": "apps/api/src/app/modules/*/{__init__,router,service,repository,models,schemas,provider,dependencies,events,tasks,templates}.py",
+      "why": "fixed module layers; see AGENTS.md"
+    },
+    { "files": "apps/api/tests/{__init__,conftest}.py", "why": "test root" },
+    { "files": "apps/api/tests/{architecture,core,support}/*.py", "why": "test areas" },
+    {
+      "files": "apps/api/tests/modules/{__init__.py,*/__init__.py,*/test_*.py}",
+      "why": "tests per module"
+    },
+
+    {
+      "files": "apps/web/{.env.development,.env.example,.gitignore,AGENTS.md,CLAUDE.md,Dockerfile,components.json,next.config.ts,package.json,postcss.config.mjs,tsconfig.json,turbo.json}",
+      "why": "web root: configs"
+    },
+    { "files": "apps/web/public/**", "why": "static files" },
+    {
+      "files": "apps/web/src/{config,instrumentation,instrumentation-client,proxy}.ts",
+      "why": "Next.js entry files and web config"
+    },
+    { "files": "apps/web/src/app/favicon.ico", "why": "Next.js metadata file" },
+    {
+      "files": "apps/web/src/app/**/{page,layout,loading,error,not-found,global-error,template,default}.tsx",
+      "why": "App Router files only; components go in features/ or components/"
+    },
+    { "files": "apps/web/src/app/**/route.ts", "why": "route handler" },
+    { "files": "apps/web/src/components/*.tsx", "why": "app-wide shell components" },
+    { "files": "apps/web/src/components/ui.lock.json", "why": "ui lock" },
+    { "files": "apps/web/src/components/ui/*.tsx", "why": "shadcn output (pnpm ui:add)" },
+    { "files": "apps/web/src/components/reui.lock.json", "why": "ui lock" },
+    {
+      "files": "apps/web/src/components/reui/**/*.tsx",
+      "why": "@reui output (pnpm ui:add @reui/<name>); multi-file items keep their folder"
+    },
+    { "files": "apps/web/src/components/form/*.tsx", "why": "form building blocks" },
+    {
+      "files": "apps/web/src/components/design-system/{*,data-table/*}.tsx",
+      "why": "shared app components built from ui/ (ListStates, FilterTabs)"
+    },
+    { "files": "apps/web/src/features/*/hooks/use-*.ts", "why": "web-only feature hooks" },
+    { "files": "apps/web/src/features/*/components/*.tsx", "why": "feature UI" },
+    { "files": "apps/web/src/hooks/use-*.ts", "why": "app-wide hooks" },
+    { "files": "apps/web/src/lib/*.ts", "why": "web-only helpers" },
+    { "files": "apps/web/src/styles/*.css", "why": "global styles" },
+
+    {
+      "files": "apps/mobile/{.env.development,.env.example,.gitignore,AGENTS.md,CLAUDE.md,README.md,app.config.ts,components.json,eas.json,metro.config.js,package.json,tsconfig.json}",
+      "why": "mobile root: configs"
+    },
+    { "files": "apps/mobile/assets/**", "why": "images, fonts, icon" },
+    {
+      "files": "apps/mobile/src/{global.css,uniwind-types.d.ts}",
+      "why": "mobile styles and generated types"
+    },
+    {
+      "files": "apps/mobile/src/app/**/*.tsx",
+      "why": "Expo Router screens; logic goes in features/"
+    },
+    { "files": "apps/mobile/src/components/*.tsx", "why": "app-wide components" },
+    { "files": "apps/mobile/src/components/ui.lock.json", "why": "ui lock" },
+    {
+      "files": "apps/mobile/src/components/ui/*.tsx",
+      "why": "React Native Reusables output (pnpm ui:add)"
+    },
+    { "files": "apps/mobile/src/components/form/*.tsx", "why": "form building blocks" },
+    { "files": "apps/mobile/src/features/*/components/*.tsx", "why": "feature UI" },
+    { "files": "apps/mobile/src/features/*/hooks/use-*.ts", "why": "feature hooks" },
+    { "files": "apps/mobile/src/hooks/use-*.ts", "why": "app-wide hooks" },
+    { "files": "apps/mobile/src/lib/*.ts", "why": "mobile-only helpers" },
+
+    {
+      "files": "packages/*/{AGENTS.md,CLAUDE.md,README.md,package.json,tsconfig.json,vitest.config.ts}",
+      "why": "package root: configs"
+    },
+    {
+      "files": "packages/api-client/{openapi.json,openapi-ts.config.ts}",
+      "why": "OpenAPI codegen input"
+    },
+    {
+      "files": "packages/api-client/src/{configure,index,runtime-config}.ts",
+      "why": "api-client runtime"
+    },
+    { "files": "packages/core/src/{config,index}.ts", "why": "core entry" },
+    {
+      "files": "packages/core/src/features/*/{forms,hooks,index,keys,realtime,schemas,store}.ts",
+      "why": "fixed feature files; see packages/core/AGENTS.md"
+    },
+    {
+      "files": "packages/core/src/features/*/{forms,hooks,keys,realtime,schemas,store}.test.ts",
+      "why": "unit test"
+    },
+    { "files": "packages/core/src/lib/*.ts", "why": "core helpers" },
+    { "files": "packages/core/src/realtime/*.ts", "why": "socket runtime" },
+    { "files": "packages/core/src/test/setup.ts", "why": "vitest setup" },
+    { "files": "packages/i18n/src/{index,types}.ts", "why": "i18n runtime" },
+    { "files": "packages/i18n/src/locales/{en,vi}.ts", "why": "one file per locale" },
+    { "files": "packages/theme/{scripts,src}/*.ts", "why": "design tokens and their build" },
+    { "files": "packages/typescript-config/*.json", "why": "shared tsconfig presets" }
+  ],
+  "requires": [
+    {
+      "if": "apps/api/src/app/modules/<m>/router.py",
+      "then": "apps/api/tests/modules/<m>/test_*.py",
+      "why": "every module with endpoints has tests"
+    },
+    {
+      "if": "apps/api/src/app/modules/<m>/repository.py",
+      "then": "apps/api/src/app/modules/<m>/models.py",
+      "why": "a repository reads only its own module's tables"
+    }
+  ]
+}

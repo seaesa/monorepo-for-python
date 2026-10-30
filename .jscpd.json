@@ -1,0 +1,28 @@
+{
+  "threshold": 0,
+  "minTokens": 70,
+  "minLines": 8,
+  "reporters": ["console"],
+  "gitignore": true,
+  "absolute": false,
+  "path": [
+    "apps/web/src",
+    "apps/mobile/src",
+    "packages/core/src",
+    "packages/i18n/src",
+    "packages/theme/src",
+    "packages/theme/scripts",
+    "packages/api-client/src",
+    "apps/api/src",
+    "apps/api/tests"
+  ],
+  "ignore": [
+    "**/gen/**",
+    "**/generated/**",
+    "**/components/ui/**",
+    "**/components/reui/**",
+    "**/locales/**",
+    "**/*.test.ts",
+    "**/migrations/**"
+  ]
+}

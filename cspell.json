@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "import": ["./tools/lint/cspell.base.json"],
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "path": "./.cspell/project-words.txt",
+      "addWords": true
+    }
+  ],
+  "ignorePaths": [
+    "**/uv.lock",
+    "packages/api-client/openapi.json",
+    "packages/i18n/src/locales/vi.ts",
+    "apps/api/src/app/modules/*/templates.py",
+    "cspell.json"
+  ],
+  "overrides": [
+    {
+      "filename": "packages/i18n/src/locales/en.ts",
+      "ignoreRegExpList": ["Tiếng Việt"]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+id: py-service-no-query
+language: python
+severity: error
+message: Services do not build SQL. Add a method to the module's repository.py and call it.
+note: import-linter sees sqlalchemy as one package, so it cannot tell AsyncSession (allowed) from select() (repository only).
+files:
+  - apps/api/src/app/modules/*/service.py
+rule:
+  kind: import_from_statement
+  has:
+    field: module_name
+    regex: ^sqlalchemy(\.(sql|orm|dialects)(\..*)?)?$
+---
+id: query-key-from-factory
+language: tsx
+severity: error
+message: Query keys come from the shared key factory, not inline arrays. Use or add the hook in the shared client package.
+note: An inline key drifts from the one the mutations invalidate, so the screen silently shows stale data.
+files:
+  - apps/**/*.ts
+  - apps/**/*.tsx
+ignores:
+  - '**/*.{spec,test}.{ts,tsx}'
+rule:
+  kind: pair
+  all:
+    - has: { field: key, regex: ^queryKey$ }
+    - has: { field: value, kind: array }
+---
+id: schema-no-z-any
+language: tsx
+severity: error
+message: z.any() accepts everything and types it as any. Describe the shape, or use z.unknown() and narrow it.
+files:
+  - '**/*.ts'
+  - '**/*.tsx'
+ignores:
+  - '**/*.{spec,test}.{ts,tsx}'
+rule:
+  pattern: z.any()
+---
+id: test-no-sleep
+language: tsx
+severity: error
+message: Do not wait for time in tests. Use fake timers, or await the condition (waitFor, findBy*, a resolved promise).
+note: Sleeps make tests slow on fast machines and flaky on slow CI runners.
+files:
+  - '**/*.{spec,test,e2e-spec}.ts'
+rule:
+  pattern: setTimeout($$$)
+  inside: { pattern: new Promise($$$), stopBy: end }
+---
+id: web-route-no-use-client
+language: tsx
+severity: error
+message: Route files stay Server Components. Put the interactive part in a client component under src/features/ and render it here.
+note: "'use client' on a page or layout turns the whole subtree into client JavaScript and drops server rendering and metadata."
+files:
+  - apps/web/src/app/**/page.tsx
+  - apps/web/src/app/**/layout.tsx
+  - apps/web/src/app/**/template.tsx
+rule:
+  kind: string
+  regex: ^['"]use client['"]$
+  inside:
+    kind: expression_statement
+    inside:
+      kind: program
+---
+id: i18n-no-default-value
+language: tsx
+severity: error
+message: A defaultValue hides a missing message from typecheck and shows fallback text. Add the message to the locale files instead.
+files:
+  - apps/**/*.ts
+  - apps/**/*.tsx
+  - packages/**/*.ts
+  - packages/**/*.tsx
+rule:
+  kind: pair
+  has: { field: key, regex: ^defaultValue$ }
+  inside:
+    kind: call_expression
+    stopBy: end
+    has: { field: function, regex: ^(t|i18n\.t)$ }
+---
+id: i18n-no-empty-message
+language: tsx
+severity: error
+message: i18next renders an empty message as its raw key. Write the text or drop the key.
+files:
+  - packages/i18n/src/locales/*.ts
+rule:
+  kind: string
+  regex: ^['"`]\s*['"`]$
+  inside:
+    kind: pair
+    stopBy: neighbor
+---
+id: app-route-from-map
+language: tsx
+severity: error
+message: Links and redirects take their path from routes in src/lib/routes.ts, not a string. Add the route there.
+note: |
+  A path written or extended by hand has to be found and changed everywhere when a route is renamed.
+  A page with a parameter gets its own entry: `todo: (id: string) => `/todos/${id}` as const`.
+  A link with filters builds the query with the page's nuqs parsers: `createSerializer(PARSERS)(routes.todos(), { status })`.
+files:
+  - apps/web/src/**/*.ts
+  - apps/web/src/**/*.tsx
+  - apps/mobile/src/**/*.ts
+  - apps/mobile/src/**/*.tsx
+ignores:
+  - apps/*/src/lib/routes.ts
+rule:
+  # A type such as PageProps<'/reset-password'> names a route; it is not a link.
+  not:
+    inside:
+      kind: literal_type
+  any:
+    # A page path, not a file under public/ (which has an extension).
+    - kind: string
+      regex: ^['"]/[a-z][^.'"]*['"]$
+    - kind: template_string
+      regex: ^`/[a-z][^.`]*`$
+    # A route extended by hand: `${routes.todos()}/${id}` or routes.todos() + '?status=done'.
+    - kind: template_string
+      regex: \$\{routes\.
+    - kind: binary_expression
+      regex: ^routes\.[a-zA-Z]+\([^)]*\)\s*\+
+    # The root path, only where it is a link or redirect target ('/' also splits paths).
+    - kind: string
+      regex: ^['"]/['"]$
+      inside:
+        any:
+          - kind: jsx_attribute
+            regex: ^href=
+          - kind: arguments
+            inside:
+              kind: call_expression
+              regex: ^(router\.(push|replace|navigate)|redirect|permanentRedirect)\(
