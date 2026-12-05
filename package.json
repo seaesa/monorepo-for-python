@@ -1,6 +1,6 @@
 {
   "name": "monorepo-for-python",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "audit": "pnpm audit --prod --audit-level high && pnpm --filter api run audit",
