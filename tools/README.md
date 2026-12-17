@@ -62,7 +62,7 @@ the base.
 | `no-raw-color`            | no hex/rgb/hsl colors or palette classes in components; use theme tokens                                                                        |
 | `endpoint-return-type`    | API handlers declare their return type                                                                                                          |
 | `app-exception-only`      | API modules throw the app's own exception type only                                                                                             |
-| `prisma-model-ownership`  | a module queries only the models it owns (`owners` per repo)                                                                                    |
+| `prisma-model-ownership`  | a module queries only the models it owns (`owners` per repo), joins and raw SQL included; `readers` may only read                               |
 | `file-export-name`        | a file exports what its name says: `use-x.ts` → `useX`, `components/x-y.tsx` → `XY`, `x.service.ts` → `XService` (`classRoles`)                 |
 | `naming`                  | PascalCase types and classes, no `I` prefix; booleans start with `is/has/can/should…` (`booleanPrefixes`)                                       |
 | `no-deep-relative-import` | no `../../`: an import two or more folders up goes through `@/` (app) or `#/` (package `imports`)                                               |
