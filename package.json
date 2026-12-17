@@ -23,7 +23,7 @@
     "lint:ast": "ast-grep scan && ast-grep test --skip-snapshot-tests",
     "lint:dead": "node --env-file=apps/mobile/.env.development node_modules/knip/bin/knip.js",
     "lint:deps": "node tools/lint/deps-rules.mjs && depcruise packages/*/src packages/*/scripts && depcruise apps/web/src --ts-config apps/web/tsconfig.json && depcruise apps/mobile/src --ts-config apps/mobile/tsconfig.json",
-    "lint:disable": "! git grep -nE '(oxlint|eslint)-disable(-next-line|-line)?[[:space:]]*(\\*/)?[[:space:]]*$' -- ':!**/gen/**' ':!**/generated/**' ':!**/components/ui/**' ':!**/components/reui/**'",
+    "lint:disable": "! git --no-pager grep -nE '(oxlint|eslint)-disable(-next-line|-line)?[[:space:]]*(\\*/)?[[:space:]]*$' -- ':!**/gen/**' ':!**/generated/**' ':!**/components/ui/**' ':!**/components/reui/**'",
     "lint:dup": "jscpd",
     "lint:env": "node tools/lint/env-check.mjs",
     "lint:fix": "oxlint --fix",
