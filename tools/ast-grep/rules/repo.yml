@@ -232,3 +232,16 @@ rule:
         field: function
         kind: member_expression
         has: { field: property, regex: '^toLocale(String|DateString|TimeString)$' }
+---
+id: no-raw-sql-template
+language: tsx
+severity: error
+message: $queryRawUnsafe / $executeRawUnsafe take a string, so interpolated input becomes SQL injection. Use the tagged $queryRaw`...` form.
+files:
+  - 'apps/*/src/**/*.ts'
+ignores:
+  - 'apps/*/src/generated/**'
+rule:
+  any:
+    - pattern: $DB.$queryRawUnsafe($$$)
+    - pattern: $DB.$executeRawUnsafe($$$)

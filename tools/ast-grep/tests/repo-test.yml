@@ -117,3 +117,9 @@ valid:
 invalid:
   - "new Intl.NumberFormat('vi-VN').format(value);"
   - 'date.toLocaleDateString();'
+---
+id: no-raw-sql-template
+valid:
+  - 'await db.$queryRaw`SELECT 1`;'
+invalid:
+  - 'await db.$queryRawUnsafe(`SELECT * FROM users WHERE id = ${id}`);'
