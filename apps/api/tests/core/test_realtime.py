@@ -55,6 +55,7 @@ async def live(settings: Settings) -> AsyncIterator[LiveServer]:
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     task = asyncio.create_task(server.serve())
     while not server.started:  # noqa: ASYNC110 -- uvicorn exposes a flag, not an event
+        # ast-grep-ignore: py-test-no-sleep -- uvicorn exposes a started flag, not an event
         await asyncio.sleep(0.02)
     # The server has its own container, so its outbox is not the `outbox` fixture's.
     outbox = await app.state.dishka_container.get(EmailSender)
@@ -82,6 +83,7 @@ class TestDelivery:
             for device in (phone, laptop):
                 name, payload = await device.receive(timeout=5)
                 assert name == "todos.changed"
+                assert isinstance(payload, dict)
                 assert payload["action"] == "created"
                 assert payload["todo"]["title"] == "Realtime"  # camelCase payload, like HTTP
 
@@ -122,7 +124,7 @@ class ExplodingServer:
 
 class TestTransportOutage:
     async def test_a_publish_failure_is_swallowed_and_logged(self) -> None:
-        publisher = RealtimePublisher(ExplodingServer())
+        publisher = RealtimePublisher(ExplodingServer())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType] -- a stand-in server that only fails to emit
 
         await publisher.to_user(uuid.uuid4(), TodoChanged(action="deleted", id=uuid.uuid4()))
 

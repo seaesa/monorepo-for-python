@@ -6,7 +6,7 @@ from typing import get_args
 import pytest
 from dishka import AsyncContainer
 
-from app.core.config import Settings
+from app.core.config import get_settings
 from app.core.mail import (
     ConsoleEmailSender,
     EmailMessage,
@@ -49,7 +49,9 @@ class TestSenderFactory:
         ],
     )
     def test_backend_setting_picks_the_sender(self, backend: str, expected: type) -> None:
-        settings = Settings(email_backend=backend, smtp_host="localhost", smtp_port=1025)
+        settings = get_settings().model_copy(
+            update={"email_backend": backend, "smtp_host": "localhost", "smtp_port": 1025}
+        )
 
         assert isinstance(create_email_sender(settings), expected)
 

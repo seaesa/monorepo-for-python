@@ -1,6 +1,5 @@
 import uuid
 from dataclasses import asdict
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -43,7 +42,7 @@ class NotificationService:
         await self.session.commit()
 
     async def notify(
-        self, user_id: uuid.UUID, copy: PushCopy, data: dict[str, Any] | None = None
+        self, user_id: uuid.UUID, copy: PushCopy, data: dict[str, str] | None = None
     ) -> None:
         """Queue a push to every device of the user. The public entry point for other modules;
         call it after the business change is committed."""
@@ -55,7 +54,7 @@ class NotificationService:
         await send_push.kiq(str(user_id), localized, data or {})
 
     async def deliver(
-        self, user_id: uuid.UUID, copy: dict[str, dict[str, str]], data: dict[str, Any]
+        self, user_id: uuid.UUID, copy: dict[str, dict[str, str]], data: dict[str, str]
     ) -> None:
         devices = await self.devices.list_for_user(user_id)
         if not devices:

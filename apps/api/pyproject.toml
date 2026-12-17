@@ -40,8 +40,10 @@ build-backend = "uv_build"
 dev = [
     "asgi-lifespan>=2.1.0",
     "asyncpg-stubs>=0.32.0",
+    "basedpyright>=1.40.2",
     "deptry>=0.25.1",
     "diff-cover>=11.0.5",
+    "hypothesis>=6.177.0",
     "import-linter>=2.17",
     "mutmut>=3.9.0",
     "mypy>=2.4.1",
@@ -52,16 +54,18 @@ dev = [
     "pytest-randomly>=5.1.0",
     "python-socketio[asyncio-client]>=5.18.1",
     "ruff>=0.17.6",
+    "vulture>=2.16",
 ]
 
 [tool.uv.build-backend]
 module-name = "app"
 
 [tool.ruff]
+force-exclude = true  # the pre-commit hook passes staged files by name; keep extend-exclude in force
 line-length = 100
 target-version = "py313"
 src = ["src", "tests"]
-extend-exclude = ["mutants"] # mutmut working copy
+extend-exclude = ["mutants", "vulture_whitelist.py"] # mutmut working copy; a list of names for vulture
 
 [tool.ruff.lint]
 select = [
@@ -149,6 +153,46 @@ ban-relative-imports = "all"
 "fastapi.HTTPException".msg = "Raise an `AppError` subclass with an `ErrorCode`."
 "unittest.mock".msg = "Tests run against real Postgres + Redis; use the outbox fixtures instead of mocks."
 
+[tool.basedpyright]
+include = ["src", "tests"]
+exclude = ["migrations", "mutants", "**/__pycache__"]
+pythonVersion = "3.13"
+typeCheckingMode = "all"
+# import-linter owns module layering; a Celery task module must import the worker container that builds
+# the services which queue it, a cycle the lazy import already breaks at runtime.
+reportImportCycles = false
+venvPath = "."
+venv = ".venv"
+# Covered by ruff (ISC, ARG, SLF) or by design: ORM and Pydantic class attributes are typed by
+# their annotations, and `await session.execute(...)` results are often unused on purpose.
+reportImplicitStringConcatenation = false
+reportUnusedParameter = false
+reportPrivateUsage = false
+reportUnannotatedClassAttribute = false
+reportUnusedCallResult = false
+# ruff F401 already owns unused imports, including its noqa'd side-effect imports.
+reportUnusedImport = false
+# `reportAny` flags every use of a value a library types as Any (starlette state, redis replies,
+# argparse); our own code is held by reportExplicitAny and the reportUnknown* rules instead.
+reportAny = false
+executionEnvironments = [
+  # HTTP tests read response JSON, which is `Any` by nature; every other rule still applies.
+  { root = "tests", extraPaths = ["src", "."], reportAny = false, reportExplicitAny = false, reportUnknownMemberType = false, reportUnknownArgumentType = false, reportUnknownVariableType = false },
+  { root = "src", extraPaths = ["src"] },
+]
+
+[tool.vulture]
+# 60% also reports unused functions and attributes; the framework hooks below are called by name.
+paths = ["src", "tests", "vulture_whitelist.py"]
+exclude = ["src/app/generated"]
+min_confidence = 60
+ignore_decorators = [
+  "@router.*", "@app.*", "@*_router.*", "@broker.task", "@provide", "@field_validator",
+  "@model_validator", "@pytest.fixture", "@*.exception_handler", "@event.listens_for", "@broker.on_event",
+]
+# Columns and schema fields are data shape, read through the ORM or Pydantic.
+ignore_names = ["cls", "model_config", "updated_at", "description", "repository", "lifespan", "upgrade", "downgrade", "revision", "down_revision", "branch_labels", "depends_on"]
+
 [tool.mypy]
 python_version = "3.13"
 strict = true
@@ -156,7 +200,7 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
 mypy_path = "src"
-exclude = ["migrations/", "mutants/"]
+exclude = ["migrations/", "mutants/", "vulture_whitelist.py"]
 
 [[tool.mypy.overrides]]
 module = ["socketio.*", "engineio.*"]

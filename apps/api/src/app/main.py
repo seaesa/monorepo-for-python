@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import socketio
@@ -41,7 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     socket_server = create_socket_server(settings, authenticate_socket)
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         # The API only queues tasks. The in-memory test broker is started once per test session.
         queues = not isinstance(broker, InMemoryBroker)
         if queues:

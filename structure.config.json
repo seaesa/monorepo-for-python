@@ -59,7 +59,7 @@
       "why": "one decision per numbered ADR"
     },
     {
-      "files": "apps/api/{.dockerignore,.env.development,.env.example,.env.test,.gitignore,.python-version,.squawk.toml,AGENTS.md,CLAUDE.md,Dockerfile,README.md,alembic.ini,package.json,pyproject.toml,schemathesis.toml,uv.lock}",
+      "files": "apps/api/{.dockerignore,.env.development,.env.example,.env.test,.gitignore,.python-version,.squawk.toml,AGENTS.md,CLAUDE.md,Dockerfile,README.md,alembic.ini,package.json,pyproject.toml,schemathesis.toml,uv.lock,vulture_whitelist.py}",
       "why": "api root: configs"
     },
     {
@@ -103,7 +103,7 @@
       "why": "test root"
     },
     {
-      "files": "apps/api/tests/{architecture,core,support}/*.py",
+      "files": "apps/api/tests/{architecture,core,shared,support}/*.py",
       "why": "test areas"
     },
     {
@@ -293,6 +293,10 @@
     {
       "files": "packages/typescript-config/*.json",
       "why": "shared tsconfig presets"
+    },
+    {
+      "files": "apps/api/typings/**/*.pyi",
+      "why": "type stubs for libraries that ship none"
     }
   ],
   "roles": [

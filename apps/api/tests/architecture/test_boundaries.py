@@ -72,6 +72,7 @@ def test_core_tests_are_named_after_a_core_module() -> None:
 SUPPRESSION_REASON = {
     "noqa": re.compile(r"(?:^|\s)# noqa: [A-Z0-9, ]+ -- \S"),
     "type: ignore": re.compile(r"^# type: ignore\[[\w, -]+\]  # \S"),
+    "pyright: ignore": re.compile(r"# pyright: ignore\[\w+(?:, \w+)*\] -- \S"),
 }
 
 
@@ -94,6 +95,6 @@ def test_every_suppression_says_why() -> None:
         if marker in comment and not pattern.search(comment)
     ]
     assert not violations, (
-        "Write `# noqa: <code> -- <why>` or `# type: ignore[<code>]  # <why>`:\n"
-        + "\n".join(violations)
+        "Write `# noqa: <code> -- <why>`, `# type: ignore[<code>]  # <why>`"
+        " or `# pyright: ignore[<rule>] -- <why>`:\n" + "\n".join(violations)
     )

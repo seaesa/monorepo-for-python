@@ -7,6 +7,8 @@ autodiscover
 autoflush
 autoretry
 autouse
+basedpyright
+bindparams
 bradlc
 charliermarshall
 codegen

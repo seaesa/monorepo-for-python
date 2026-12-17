@@ -10,7 +10,7 @@ class Todo(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "todos"
     __table_args__ = (
         # Keyset pagination: `where owner_id = :id order by created_at desc, id desc`.
-        Index("ix_todos_owner_created_at_id", "owner_id", desc("created_at"), desc("id")),
+        Index("ix_todos_owner_created_at_id", "owner_id", desc("created_at"), desc("id")),  # pyright: ignore[reportUnknownArgumentType] -- SQLAlchemy types `desc()` of a name loosely
     )
 
     # Cross-module reference by id only — no ORM relationship to `users`.

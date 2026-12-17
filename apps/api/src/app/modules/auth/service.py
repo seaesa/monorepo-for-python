@@ -1,7 +1,7 @@
 import uuid
 from collections.abc import Awaitable
 from datetime import UTC, datetime
-from typing import Any, Final, cast
+from typing import Final, cast
 
 from redis.asyncio import Redis
 
@@ -9,7 +9,13 @@ from app.core.config import Settings
 from app.core.exceptions import ConflictError, UnauthorizedError
 from app.core.mail import RenderedEmail
 from app.core.realtime import RealtimePublisher
-from app.core.security import OneShotTokenType, TokenEncoder, verify_password_async
+from app.core.security import (
+    OneShotTokenType,
+    TokenClaims,
+    TokenEncoder,
+    hash_password,
+    verify_password_async,
+)
 from app.modules.auth.schemas import LoginRequest, TokenPair
 from app.modules.auth.templates import reset_password_email, verification_email
 from app.modules.notifications.service import NotificationService
@@ -26,6 +32,7 @@ _USER_FAMILIES_PREFIX: Final = "auth:user:"
 _FAMILIES_SUFFIX: Final = ":families"
 _REVOKED: Final = "revoked"
 _CONSUMED: Final = 1
+_UNKNOWN_USER_HASH: Final = hash_password("no account has this password")
 
 # Consume a refresh token and detect reuse in one round trip. Redis serialises scripts, so
 # exactly one of two concurrent refreshes wins; the loser sees a missing token and kills the
@@ -84,48 +91,50 @@ class AuthService:
 
     async def login(self, data: LoginRequest) -> TokenPair:
         user = await self.users.get_by_email(data.email)
-        if user is None or not await verify_password_async(data.password, user.hashed_password):
+        # An unknown email still pays for a hash, so timing does not tell which accounts exist.
+        hashed = user.hashed_password if user is not None else _UNKNOWN_USER_HASH
+        if not await verify_password_async(data.password, hashed) or user is None:
             raise UnauthorizedError("Invalid email or password", code=ErrorCode.INVALID_CREDENTIALS)
         if not user.is_active:
             raise UnauthorizedError("Account is disabled", code=ErrorCode.ACCOUNT_DISABLED)
         return await self._issue(user)
 
     async def refresh(self, refresh_token: str) -> TokenPair:
-        payload = self.tokens.decode(refresh_token, "refresh")
-        family = payload.get("fam") if payload else None
-        if payload is None or not isinstance(family, str):
+        claims = self.tokens.decode(refresh_token, "refresh")
+        family = claims.fam if claims else None
+        if claims is None or family is None:
             raise UnauthorizedError("Invalid refresh token", code=ErrorCode.INVALID_TOKEN)
-        user = await self.users.get(uuid.UUID(str(payload["sub"])))
-        if user is None or not user.is_active or not self._version_ok(payload, user):
+        user = await self.users.get(claims.sub)
+        if user is None or not user.is_active or claims.ver != user.token_version:
             raise UnauthorizedError("Invalid refresh token", code=ErrorCode.INVALID_TOKEN)
-        if await self._consume(str(payload["jti"]), family) != _CONSUMED:
+        if await self._consume(claims.jti, family) != _CONSUMED:
             raise UnauthorizedError("Invalid refresh token", code=ErrorCode.INVALID_TOKEN)
         return await self._issue(user, family=family)
 
     async def logout(self, refresh_token: str, *, all_devices: bool = False) -> None:
-        payload = self.tokens.decode(refresh_token, "refresh")
-        family = payload.get("fam") if payload else None
-        if payload is None or not isinstance(family, str):
+        claims = self.tokens.decode(refresh_token, "refresh")
+        family = claims.fam if claims else None
+        if claims is None or family is None:
             return
         if all_devices:
-            await self._revoke_user_families(str(payload["sub"]))
+            await self._revoke_user_families(claims.sub)
             return
         await self._revoke_family(family)
-        await self.redis.delete(_RT_PREFIX + str(payload["jti"]))
+        await self.redis.delete(_RT_PREFIX + claims.jti)
 
     async def authenticate(self, access_token: str) -> User:
-        payload = self.tokens.decode(access_token, "access")
-        if payload is None:
+        claims = self.tokens.decode(access_token, "access")
+        if claims is None:
             raise UnauthorizedError("Invalid or expired token", code=ErrorCode.INVALID_TOKEN)
-        user = await self.users.get(uuid.UUID(str(payload["sub"])))
-        if user is None or not user.is_active or not self._version_ok(payload, user):
+        user = await self.users.get(claims.sub)
+        if user is None or not user.is_active or claims.ver != user.token_version:
             raise UnauthorizedError("Invalid or expired token", code=ErrorCode.INVALID_TOKEN)
         return user
 
     async def verify_email(self, token: str) -> None:
-        payload = self._one_shot(token, "email_verify")
-        await self._consume_one_shot(payload)
-        user = await self._load(payload)
+        claims = self._one_shot(token, "email_verify")
+        await self._consume_one_shot(claims)
+        user = await self._load(claims)
         if user.email_verified:
             raise ConflictError("Email already verified", code=ErrorCode.EMAIL_ALREADY_VERIFIED)
         await self.users.mark_verified(user)
@@ -150,11 +159,11 @@ class AuthService:
         )
 
     async def reset_password(self, token: str, password: str) -> None:
-        payload = self._one_shot(token, "password_reset")
-        await self._consume_one_shot(payload)
-        user = await self._load(payload)
+        claims = self._one_shot(token, "password_reset")
+        await self._consume_one_shot(claims)
+        user = await self._load(claims)
         await self.users.set_password(user, password)
-        await self._revoke_user_families(str(user.id))
+        await self._revoke_user_families(user.id)
 
     async def change_password(self, user: User, current_password: str, new_password: str) -> None:
         if not await verify_password_async(current_password, user.hashed_password):
@@ -162,32 +171,31 @@ class AuthService:
                 "Current password is incorrect", code=ErrorCode.INVALID_CREDENTIALS
             )
         await self.users.set_password(user, new_password)
-        await self._revoke_user_families(str(user.id))
+        await self._revoke_user_families(user.id)
 
     async def delete_account(self, user: User, password: str) -> None:
         if not await verify_password_async(password, user.hashed_password):
             raise UnauthorizedError("Password is incorrect", code=ErrorCode.INVALID_CREDENTIALS)
         await self.users.delete(user)
-        await self._revoke_user_families(str(user.id))
+        await self._revoke_user_families(user.id)
 
-    def _one_shot(self, token: str, token_type: OneShotTokenType) -> dict[str, Any]:
-        payload = self.tokens.decode(token, token_type)
-        if payload is None:
+    def _one_shot(self, token: str, token_type: OneShotTokenType) -> TokenClaims:
+        claims = self.tokens.decode(token, token_type)
+        if claims is None:
             raise UnauthorizedError("Invalid or expired token", code=ErrorCode.INVALID_TOKEN)
-        return payload
+        return claims
 
-    async def _load(self, payload: dict[str, Any]) -> User:
-        user = await self.users.get(uuid.UUID(str(payload["sub"])))
-        if user is None or not user.is_active or not self._version_ok(payload, user):
+    async def _load(self, claims: TokenClaims) -> User:
+        user = await self.users.get(claims.sub)
+        if user is None or not user.is_active or claims.ver != user.token_version:
             raise UnauthorizedError("Invalid or expired token", code=ErrorCode.INVALID_TOKEN)
         return user
 
-    async def _consume_one_shot(self, payload: dict[str, Any]) -> None:
+    async def _consume_one_shot(self, claims: TokenClaims) -> None:
         """Mark a single-use token spent; the second use is indistinguishable from a forged one."""
-        fresh = await self.redis.set(
-            _USED_PREFIX + str(payload["jti"]), "1", nx=True, ex=self._remaining_ttl(payload)
-        )
-        if not fresh:
+        remaining = max(1, int(claims.exp - datetime.now(UTC).timestamp()))
+        is_fresh = bool(await self.redis.set(_USED_PREFIX + claims.jti, "1", nx=True, ex=remaining))
+        if not is_fresh:
             raise UnauthorizedError("Token already used", code=ErrorCode.INVALID_TOKEN)
 
     async def _send_verification(self, user: User, locale: Locale) -> None:
@@ -203,17 +211,6 @@ class AuthService:
         from app.modules.users.tasks import send_email  # noqa: PLC0415 -- avoids an import cycle through the worker container
 
         await send_email.kiq(to, template.subject, template.text, template.html)
-
-    @staticmethod
-    def _version_ok(payload: dict[str, Any], user: User) -> bool:
-        return int(payload.get("ver", 0)) == user.token_version
-
-    @staticmethod
-    def _remaining_ttl(payload: dict[str, Any]) -> int:
-        expires_at = payload.get("exp")
-        if not isinstance(expires_at, (int, float)):
-            return 1
-        return max(1, int(expires_at - datetime.now(UTC).timestamp()))
 
     async def _consume(self, jti: str, family: str) -> int:
         result = await cast(
@@ -233,9 +230,9 @@ class AuthService:
     async def _revoke_family(self, family: str) -> None:
         await self.redis.set(_FAMILY_PREFIX + family, _REVOKED, ex=self.tokens.refresh_ttl)
 
-    async def _revoke_user_families(self, user_id: str) -> None:
-        key = self._families_key(uuid.UUID(user_id))
-        members = await cast(Awaitable[set[Any]], self.redis.smembers(key))
+    async def _revoke_user_families(self, user_id: uuid.UUID) -> None:
+        key = self._families_key(user_id)
+        members = await self.redis.smembers(key)
         families = {family.decode() if isinstance(family, bytes) else family for family in members}
         if families:
             ttl = self.tokens.refresh_ttl
@@ -244,8 +241,8 @@ class AuthService:
                 pipe.set(_FAMILY_PREFIX + family, _REVOKED, ex=ttl)
             await pipe.execute()
         await self.redis.delete(key)
-        await self.notifications.forget_user_devices(uuid.UUID(user_id))
-        await self.realtime.disconnect_user(uuid.UUID(user_id))
+        await self.notifications.forget_user_devices(user_id)
+        await self.realtime.disconnect_user(user_id)
 
     @staticmethod
     def _families_key(user_id: uuid.UUID) -> str:

@@ -106,7 +106,7 @@ their dependencies through `__init__`.
   complexity ≤ 10 (`C90`), no commented-out code (`ERA`), no `print` (`T20`), no naive datetimes
   (`DTZ`), `pathlib` over `os.path` (`PTH`), no boolean positional flags (`FBT`), absolute imports
   only (`TID`), no blind `except Exception` (`BLE`). `# noqa` needs the code and a `-- reason`, `#
-  type: ignore[<code>]` a trailing `# <why>` (`test_every_suppression_says_why`); a TODO needs an
+  type: ignore[<code>]` a trailing `# <why>`, `# pyright: ignore[<rule>]` a trailing `-- <why>` (`test_every_suppression_says_why`); a TODO needs an
   issue link (`TD`).
 - **One library per problem:** `banned-api` rejects competitors of the chosen stack (`requests`,
   `aiohttp` → httpx; `pytz`, `dateutil`, `arrow` → stdlib `datetime`; `loguru` → structlog;
@@ -136,10 +136,11 @@ uv run fastapi dev src/app/main.py       # http://localhost:8000/docs
 uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks --ack-type when_executed
 uv run alembic upgrade head | uv run alembic check
 uv run ruff check --fix . && uv run ruff format .
-uv run mypy .                            # strict, src and tests
+uv run mypy . && uv run basedpyright      # two type checkers, strict, src and tests
+uv run vulture                           # dead code; vulture_whitelist.py lists names used by name
 uv run lint-imports && uv run deptry src # layer contracts, declared dependencies
 uv run pytest                            # needs `pnpm infra:up` (real Postgres + Redis)
 uv run pytest tests/modules/todos -q     # one module while iterating
 ```
 
-Done = `pnpm --filter api lint`, `mypy .`, `alembic check`, `pytest`, `pnpm --filter api fuzz` (Schemathesis against `/openapi.json`, config in `schemathesis.toml`; silence a check per operation with a reason, never globally) (and `db:lint` for a new migration) all pass, and `pnpm codegen` was run if any schema/route changed.
+Done = `pnpm --filter api lint`, `pnpm --filter api typecheck`, `alembic check`, `pytest`, `pnpm --filter api fuzz` (Schemathesis against `/openapi.json`, config in `schemathesis.toml`; silence a check per operation with a reason, never globally) (and `db:lint` for a new migration) all pass, and `pnpm codegen` was run if any schema/route changed.

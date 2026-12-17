@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "uv run fastapi dev src/app/main.py --port 8000",
     "worker": "uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks --ack-type when_executed",
-    "lint": "uv run ruff check . && uv run ruff format --check . && uv run lint-imports && uv run deptry src",
+    "lint": "uv run ruff check . && uv run ruff format --check . && uv run lint-imports && uv run deptry src && uv run vulture",
     "format": "uv run ruff check --fix . && uv run ruff format .",
-    "typecheck": "uv run mypy .",
+    "typecheck": "uv run mypy . && uv run basedpyright",
     "test": "uv run pytest --cov",
     "db:migrate": "uv run alembic upgrade head",
     "db:revision": "uv run alembic revision --autogenerate -m",

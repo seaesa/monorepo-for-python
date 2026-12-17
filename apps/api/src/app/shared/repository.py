@@ -8,6 +8,8 @@ from sqlalchemy.orm import InstrumentedAttribute
 
 from app.core.database import Base
 
+type OrderBy = Sequence[ColumnElement[Any] | InstrumentedAttribute[Any]]  # pyright: ignore[reportExplicitAny] -- column types are invariant
+
 
 class BaseRepository[ModelT: Base]:
     """Generic async repository. Subclass per aggregate and set `model`.
@@ -16,7 +18,7 @@ class BaseRepository[ModelT: Base]:
     Transaction boundaries belong to the service layer (`await session.commit()`).
     """
 
-    model: type[ModelT]
+    model: type[ModelT]  # pyright: ignore[reportUninitializedInstanceVariable] -- each subclass sets it
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
@@ -34,7 +36,7 @@ class BaseRepository[ModelT: Base]:
     async def list(
         self,
         *filters: ColumnElement[bool],
-        order_by: Sequence[InstrumentedAttribute[Any] | ColumnElement[Any]] = (),
+        order_by: OrderBy = (),
         offset: int = 0,
         limit: int | None = None,
     ) -> Sequence[ModelT]:
@@ -42,13 +44,13 @@ class BaseRepository[ModelT: Base]:
         result = await self.session.execute(stmt)
         return result.scalars().all()
 
-    async def create(self, **values: Any) -> ModelT:
+    async def create(self, **values: object) -> ModelT:
         obj = self.model(**values)
         self.session.add(obj)
         await self.session.flush()
         return obj
 
-    async def update(self, obj: ModelT, **values: Any) -> ModelT:
+    async def update(self, obj: ModelT, **values: object) -> ModelT:
         for key, value in values.items():
             setattr(obj, key, value)
         await self.session.flush()

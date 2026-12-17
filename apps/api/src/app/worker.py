@@ -33,7 +33,7 @@ async def _close_container(state: TaskiqState) -> None:
     await state.container.close()
 
 
-def _container(state: TaskiqState = TaskiqDepends()) -> AsyncContainer:
+def _container(state: TaskiqState = TaskiqDepends()) -> AsyncContainer:  # pyright: ignore[reportCallInDefaultInitializer] -- taskiq injects dependencies through defaults
     container: AsyncContainer = state.container
     return container
 

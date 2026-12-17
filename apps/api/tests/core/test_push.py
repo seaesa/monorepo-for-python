@@ -17,7 +17,7 @@ class FakeExpo:
     """Answers each POST with the next scripted outcome: a status code or an exception."""
 
     def __init__(self, *outcomes: int | Exception) -> None:
-        self.outcomes = list(outcomes)
+        self.outcomes: list[int | Exception] = list(outcomes)
         self.batches: list[list[str]] = []
 
     async def post(self, url: str, json: list[Any]) -> httpx.Response:

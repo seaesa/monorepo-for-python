@@ -19,5 +19,5 @@ class HealthStatus(Schema):
 async def health_check(session: FromDishka[AsyncSession], redis: FromDishka[Redis]) -> HealthStatus:
     # Either check raises when its service is down, and the 500 is what takes the instance out.
     await session.execute(text("select 1"))
-    await redis.ping()
+    await redis.ping()  # pyright: ignore[reportUnknownMemberType] -- redis-py types ping loosely
     return HealthStatus(status="ok", database=True, redis=True)

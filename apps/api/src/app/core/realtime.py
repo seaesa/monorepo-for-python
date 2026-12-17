@@ -9,7 +9,7 @@
 
 import uuid
 from collections.abc import Awaitable, Callable
-from typing import Any, ClassVar
+from typing import ClassVar
 
 import socketio
 import structlog
@@ -69,8 +69,13 @@ class AppNamespace(socketio.AsyncNamespace):
         super().__init__("/")
         self._authenticate = authenticate
 
-    async def on_connect(self, sid: str, _environ: dict[str, Any], auth: Any = None) -> None:
-        token = auth.get("token") if isinstance(auth, dict) else None
+    async def on_connect(self, sid: str, _environ: dict[str, object], auth: object = None) -> None:
+        token: str | None = None
+        match auth:
+            case {"token": str(raw)}:
+                token = raw
+            case _:
+                pass
         user_id = await self._user_id(token)
         if user_id is None:
             # Read by the client to refresh the token and reconnect.

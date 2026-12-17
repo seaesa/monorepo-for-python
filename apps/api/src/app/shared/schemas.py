@@ -1,17 +1,20 @@
 from collections.abc import Callable
 from enum import StrEnum
-from typing import Any
+from typing import get_args
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     GetCoreSchemaHandler,
     GetJsonSchemaHandler,
+    ValidationInfo,
     field_validator,
 )
 from pydantic.alias_generators import to_camel
 from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import PydanticCustomError, core_schema
+
+type ErrorParam = str | int | float | bool
 
 
 class Schema(BaseModel):
@@ -25,14 +28,26 @@ class Schema(BaseModel):
 
     @field_validator("*", mode="after")
     @classmethod
-    def _reject_nul(cls, value: Any) -> Any:
+    def _reject_nul(cls, value: object) -> object:
         """PostgreSQL text cannot hold U+0000: refuse it here instead of failing the insert."""
         if isinstance(value, str) and "\x00" in value:
             raise PydanticCustomError("nul_character", "Text cannot contain a NUL character")
         return value
 
+    @field_validator("*", mode="before")
+    @classmethod
+    def _refuse_number_as_bool(cls, value: object, info: ValidationInfo) -> object:
+        # Lax pydantic reads 0 and 1 as booleans; JSON has true and false for that.
+        field = cls.model_fields.get(info.field_name or "")
+        is_bool = field is not None and (
+            field.annotation is bool or set(get_args(field.annotation)) == {bool, type(None)}
+        )
+        if is_bool and isinstance(value, int | float) and not isinstance(value, bool):
+            raise PydanticCustomError("bool_type", "Send true or false")
+        return value
 
-def _reject_null(value: Any) -> Any:
+
+def _reject_null(value: object) -> object:
     if value is None:
         raise PydanticCustomError("null_not_allowed", "This field cannot be null")
     return value
@@ -47,7 +62,7 @@ class _NotNull:
     """
 
     def __get_pydantic_core_schema__(
-        self, source: Any, handler: GetCoreSchemaHandler
+        self, source: object, handler: GetCoreSchemaHandler
     ) -> core_schema.CoreSchema:
         return core_schema.no_info_before_validator_function(_reject_null, handler(source))
 
@@ -100,7 +115,7 @@ class FieldError(Schema):
     field: str
     code: str
     message: str
-    params: dict[str, Any] | None = None
+    params: dict[str, ErrorParam] | None = None
 
 
 class ErrorResponse(Schema):

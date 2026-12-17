@@ -7,7 +7,7 @@ Every sender returns the tokens the provider rejected as dead, so the caller can
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, Protocol
+from typing import ClassVar, Protocol
 
 import httpx
 import stamina
@@ -27,7 +27,7 @@ class PushMessage:
     to: str
     title: str
     body: str
-    data: dict[str, Any] = field(default_factory=dict)
+    data: dict[str, str] = field(default_factory=dict)
 
 
 class PushSender(Protocol):
@@ -65,9 +65,10 @@ def _expo_did_not_accept(error: BaseException) -> bool:
     """Retry only when the batch surely was not delivered: resending an accepted one
     pushes it twice, and a 4xx will fail the same way again."""
     if isinstance(error, httpx.HTTPStatusError):
-        status = error.response.status_code
+        status: int = error.response.status_code
         return (
-            status == httpx.codes.TOO_MANY_REQUESTS or status >= httpx.codes.INTERNAL_SERVER_ERROR
+            status == int(httpx.codes.TOO_MANY_REQUESTS)
+            or status >= httpx.codes.INTERNAL_SERVER_ERROR
         )
     return isinstance(error, (httpx.ConnectError, httpx.ConnectTimeout))
 

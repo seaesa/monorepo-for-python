@@ -48,7 +48,7 @@ class TestLimiterOutage:
     async def test_password_reset_survives_a_limiter_outage(
         self, auth_api: AuthApi, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        async def unavailable(self: RateLimiter, key: str, limit: int, window: int) -> object:
+        async def unavailable(self: RateLimiter, key: str, limit: int, _window: int) -> object:
             raise RedisConnectionError("redis is down")
 
         monkeypatch.setattr(RateLimiter, "hit", unavailable)

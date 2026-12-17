@@ -1,6 +1,6 @@
 """Users created through the real HTTP flow, and the APIs they call as themselves."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any
 
 from httpx import AsyncClient
@@ -41,10 +41,6 @@ class Actor:
     @property
     def notifications(self) -> NotificationsApi:
         return NotificationsApi(self.http, self.access_token)
-
-    def signed_in_as(self, tokens: dict[str, Any]) -> "Actor":
-        """The same user holding another session's tokens."""
-        return replace(self, tokens=tokens)
 
 
 class Accounts:

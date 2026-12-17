@@ -24,9 +24,9 @@ def include_realtime_events(app: FastAPI, events: Sequence[type[Event]]) -> None
     Socket events are not HTTP routes, so FastAPI cannot document them; this keeps them in the
     same contract, giving the frontend generated TS types/Zod schemas for every event.
     """
-    base: Callable[[], dict[str, Any]] = app.openapi
+    base: Callable[[], dict[str, Any]] = app.openapi  # pyright: ignore[reportExplicitAny] -- OpenAPI is free-form JSON
 
-    def openapi() -> dict[str, Any]:
+    def openapi() -> dict[str, Any]:  # pyright: ignore[reportExplicitAny] -- OpenAPI is free-form JSON
         schema = base()
         schemas = schema.setdefault("components", {}).setdefault("schemas", {})
         if "RealtimeEvents" in schemas or not events:
