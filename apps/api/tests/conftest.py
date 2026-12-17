@@ -66,9 +66,7 @@ async def _task_broker() -> AsyncIterator[None]:
     await broker.shutdown()
 
 
-@pytest.fixture(autouse=True)
-async def _clean_tables(settings: Settings) -> AsyncIterator[None]:
-    yield
+async def _clean(settings: Settings) -> None:
     OutboxEmailSender().clear()
     OutboxPushSender().clear()
     redis = Redis.from_url(str(settings.redis_url), decode_responses=True)
@@ -82,6 +80,14 @@ async def _clean_tables(settings: Settings) -> AsyncIterator[None]:
         # ast-grep-ignore: no-sql-built-from-strings -- table names come from Base.metadata, not input
         await conn.execute(text(f"truncate {tables} cascade"))
     await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+async def _clean_tables(settings: Settings) -> AsyncIterator[None]:
+    """Clean before as well as after: a run stopped half-way leaves rows and rate-limit keys behind."""
+    await _clean(settings)
+    yield
+    await _clean(settings)
 
 
 @pytest.fixture
