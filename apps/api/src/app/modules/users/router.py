@@ -1,11 +1,9 @@
 from typing import Annotated
 
 from dishka.integrations.fastapi import DishkaRoute, FromDishka
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query
 
 from app.modules.auth.dependencies import CurrentUser, require_permission
-from app.modules.auth.schemas import DeleteAccountRequest
-from app.modules.auth.service import AuthService
 from app.modules.users.models import User
 from app.modules.users.schemas import UserRead, UserUpdate
 from app.modules.users.service import UserService
@@ -35,11 +33,3 @@ async def update_me(
     data: UserUpdate, user: CurrentUser, service: FromDishka[UserService]
 ) -> UserRead:
     return UserRead.model_validate(await service.update(user, data))
-
-
-@router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_me(
-    data: DeleteAccountRequest, user: CurrentUser, auth: FromDishka[AuthService]
-) -> None:
-    """Delete the account and everything it owns; the password is the confirmation."""
-    await auth.delete_account(user, data.password)

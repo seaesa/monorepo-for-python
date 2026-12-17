@@ -123,3 +123,20 @@ valid:
   - 'await db.$queryRaw`SELECT 1`;'
 invalid:
   - 'await db.$queryRawUnsafe(`SELECT * FROM users WHERE id = ${id}`);'
+---
+id: no-side-effect-in-transaction
+valid:
+  - |
+    class S {
+      @Transactional()
+      async make() { await this.db.tx.task.create({}); }
+      async after() { await this.queue.add('remind', {}); }
+    }
+invalid:
+  - |
+    class S {
+      @Transactional()
+      async make() { await this.queue.add('remind', {}); }
+    }
+  - |
+    await this.prisma.$transaction(async (tx) => { this.realtime.toUser(id, 'task', {}); });

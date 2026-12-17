@@ -75,6 +75,8 @@ export type EmailRequest = {
  */
 export type ErrorCode = 'bad_request' | 'unauthorized' | 'invalid_credentials' | 'invalid_token' | 'account_disabled' | 'email_not_verified' | 'email_already_verified' | 'forbidden' | 'not_found' | 'conflict' | 'email_taken' | 'validation_error' | 'rate_limited' | 'app_update_required' | 'http_error' | 'internal_error';
 
+export type ErrorParam = string | number | number | boolean;
+
 /**
  * ErrorResponse
  */
@@ -120,7 +122,7 @@ export type FieldError = {
      * Params
      */
     params?: {
-        [key: string]: unknown;
+        [key: string]: ErrorParam;
     } | null;
 };
 

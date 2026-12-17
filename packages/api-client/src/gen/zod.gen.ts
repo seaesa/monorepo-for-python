@@ -50,6 +50,13 @@ export const zErrorCode = z.enum([
     'internal_error'
 ]);
 
+export const zErrorParam = z.union([
+    z.string(),
+    z.int(),
+    z.number(),
+    z.boolean()
+]);
+
 /**
  * FieldError
  *
@@ -63,7 +70,7 @@ export const zFieldError = z.object({
     field: z.string(),
     code: z.string(),
     message: z.string(),
-    params: z.record(z.string(), z.unknown()).nullish()
+    params: z.record(z.string(), zErrorParam).nullish()
 });
 
 /**

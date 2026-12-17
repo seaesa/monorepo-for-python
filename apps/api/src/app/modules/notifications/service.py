@@ -63,6 +63,7 @@ class NotificationService:
             PushMessage(to=device.token, data=data, **copy.get(device.locale, copy["en"]))
             for device in devices
         ]
+        # ast-grep-ignore: no-side-effect-before-commit -- the push is the job here; the commit only drops dead tokens
         dead = await self.sender.send(messages)
         if dead:
             await self.devices.delete_tokens(dead)

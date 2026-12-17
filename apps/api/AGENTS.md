@@ -62,7 +62,9 @@ their dependencies through `__init__`.
 
 ## Rules
 
-- **Transactions:** repositories `flush()`; services call `await self.session.commit()` after a write. Side effects (`await task.kiq()`, realtime events) go **after** the commit. Read-only methods never commit.
+- **Transactions:** repositories `flush()`; services call `await self.session.commit()` after a write. Side effects (`await task.kiq()`, realtime events) go **after** the commit (ast-grep `no-side-effect-before-commit`). Read-only methods never commit.
+- **Module dependencies:** `MODULE_DEPS` in `tests/architecture/test_boundaries.py` lists which modules each module may import (`auth.dependencies` is open to all); a new edge is a reviewed change and edges point one way. Only the module whose `models.py` defines a table queries or creates its rows.
+- **Record access:** `tests/architecture/test_record_access.py` calls every route with a `{param}` as another user and expects 403/404. A new kind of id needs a fixture there, or the test fails.
 - **Errors:** raise `NotFoundError`, `ConflictError`, `UnauthorizedError`, `ForbiddenError` or an `AppError` subclass. Codes come from the `ErrorCode` enum (`shared/schemas.py`) — add a member for each new case (clients translate by code; typecheck in `packages/i18n` forces the translation). Pass `field="<camelCaseField>"` when the error belongs to one input so forms show it under that field. `message` is an English fallback only; never rely on it for UI.
 - **Schemas:** every request/response model inherits `app.shared.schemas.Schema` (camelCase aliases, `from_attributes`). Name them `<Entity>Read/Create/Update/Filter`. Put validation constraints on fields (`Field(min_length=…)`): they become Zod rules in the frontend.
 - **Routers:** `APIRouter(prefix=…, tags=[…], route_class=DishkaRoute)`. Inject with `FromDishka[Service]`; auth with `user: CurrentUser`. Always annotate the return type (it becomes the response schema). Path params are camelCase: `Annotated[uuid.UUID, Path(alias="todoId")]` with `"/{todoId}"`.
@@ -123,7 +125,7 @@ their dependencies through `__init__`.
 2. `schemas.py`, `repository.py` (subclass `BaseRepository[Model]`, set `model`), `service.py`, `provider.py`, `router.py`.
 3. Register provider + router in `modules/__init__.py` (a new `tasks.py` in the `worker` script of `package.json`, events in `REALTIME_EVENTS`).
 4. `uv run alembic revision --autogenerate -m "<change>"`, review the file, `uv run alembic upgrade head`.
-5. Add `app.modules.<name>` to the `containers` of the layer contract in `pyproject.toml`.
+5. Add `app.modules.<name>` to the `containers` of the layer contract in `pyproject.toml`. List its allowed dependencies in `MODULE_DEPS`.
 6. Tests in `tests/modules/<name>/test_<behaviour>.py` (create the folder with an `__init__.py`; the architecture test fails without it), for the business rules only. One `class TestXxx` per behaviour, no base classes in tests; call the API through `tests/support` (`jane.todos.create(...)`, a new `BaseApi` subclass for a new area) and the `jane` / `accounts` / `auth_api` / `mailbox` fixtures (see `docs/testing.md`). pytest runs with `--strict-markers --strict-config`, `xfail_strict` and warnings as errors: a new warning fails the suite. Tests run in random order (pytest-randomly; reproduce a failure with `--randomly-seed=<seed>`), so a test never relies on another one's state. `pnpm --filter api test` enforces an 85% coverage floor; on a PR, the changed lines must be 80% covered (diff-cover).
 7. From repo root: `pnpm codegen`.
 

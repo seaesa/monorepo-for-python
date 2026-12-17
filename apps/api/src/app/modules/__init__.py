@@ -9,6 +9,7 @@ from fastapi import APIRouter
 
 from app.core.realtime import Event
 from app.modules.auth.provider import AuthProvider
+from app.modules.auth.router import accounts_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.notifications.provider import NotificationsProvider
@@ -25,6 +26,7 @@ MODULE_ROUTERS: list[APIRouter] = [
     health_router,
     auth_router,
     users_router,
+    accounts_router,
     notifications_router,
     todos_router,
 ]

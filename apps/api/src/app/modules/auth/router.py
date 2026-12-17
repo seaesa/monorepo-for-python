@@ -7,6 +7,7 @@ from app.core.rate_limit import rate_limit
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.auth.schemas import (
     ChangePasswordRequest,
+    DeleteAccountRequest,
     EmailRequest,
     LoginRequest,
     RefreshRequest,
@@ -97,3 +98,15 @@ async def change_password(
     data: ChangePasswordRequest, user: CurrentUser, auth: FromDishka[AuthService]
 ) -> None:
     await auth.change_password(user, data.current_password, data.new_password)
+
+
+# Account routes live in auth because they need its service; users must not depend on auth.
+accounts_router = APIRouter(prefix="/users", tags=["users"], route_class=DishkaRoute)
+
+
+@accounts_router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(
+    data: DeleteAccountRequest, user: CurrentUser, auth: FromDishka[AuthService]
+) -> None:
+    """Delete the account and everything it owns; the password is the confirmation."""
+    await auth.delete_account(user, data.password)

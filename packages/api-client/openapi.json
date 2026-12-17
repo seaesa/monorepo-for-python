@@ -2434,6 +2434,22 @@
         "title": "ErrorCode",
         "description": "Every error code the API can return. Exported to OpenAPI as an enum, so the\nfrontend gets a TS union and `packages/i18n` must translate each one (type-checked).\nAdd a member here before raising a new code."
       },
+      "ErrorParam": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
       "ErrorResponse": {
         "properties": {
           "code": {
@@ -2490,7 +2506,9 @@
           "params": {
             "anyOf": [
               {
-                "additionalProperties": true,
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ErrorParam"
+                },
                 "type": "object"
               },
               {
