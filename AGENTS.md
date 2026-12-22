@@ -21,7 +21,7 @@ folder you are about to touch (nested files override this one for their scope). 
 | Path                         | Responsibility                                                       | Rules                                                          |
 | ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `apps/api`                   | Backend: modular monolith, the only place business rules are decided | [apps/api/AGENTS.md](apps/api/AGENTS.md)                       |
-| `apps/web`                   | Web UI (Next.js App Router, shadcn `base-maia`, Tailwind v4)         | [apps/web/AGENTS.md](apps/web/AGENTS.md)                       |
+| `apps/web`                   | Web UI (Next.js App Router, shadcn `base-vega`, Tailwind v4)         | [apps/web/AGENTS.md](apps/web/AGENTS.md)                       |
 | `apps/mobile`                | iOS/Android UI + device capabilities (Expo, Uniwind, RN Reusables)   | [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md)                 |
 | `packages/api-client`        | **Generated** contract: types, Zod schemas, SDK, React Query helpers | [packages/api-client/AGENTS.md](packages/api-client/AGENTS.md) |
 | `packages/core`              | Shared behaviour: feature hooks, form logic, stores, realtime, utils | [packages/core/AGENTS.md](packages/core/AGENTS.md)             |

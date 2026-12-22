@@ -3,7 +3,7 @@
 | App / package         | Stack                                                                                                                   |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `apps/api`            | FastAPI modular monolith · SQLAlchemy 2 async + Alembic · PostgreSQL · Redis · taskiq · Dishka DI · uv                  |
-| `apps/web`            | Next.js 16 · shadcn/ui (base-maia) · Tailwind v4                                                                        |
+| `apps/web`            | Next.js 16 · shadcn/ui (base-vega) · Tailwind v4                                                                        |
 | `apps/mobile`         | Expo SDK 58 · Expo Router · Uniwind (Tailwind v4) · React Native Reusables                                              |
 | `packages/api-client` | Generated from OpenAPI: types, Zod, axios SDK, React Query options                                                      |
 | `packages/core`       | Shared hooks, auth + preferences stores, form helpers, date/number utils (React Query · Zustand · RHF · Zod · date-fns) |

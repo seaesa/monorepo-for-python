@@ -220,7 +220,7 @@ const USE_AHOOKS =
   'Generic React hooks: React itself and the stack first, then `ahooks`; no second hook library.';
 const USE_SONNER = 'Toasts: use `sonner` (shadcn `Sonner`).';
 const USE_BASE_UI =
-  'Web primitives come from shadcn (`base-maia`, built on @base-ui/react): add them with the shadcn CLI.';
+  'Web primitives come from shadcn (`base-vega`, built on @base-ui/react): add them with the shadcn CLI.';
 const USE_CLIENT =
   'HTTP goes through the shared API client package (typed routes / generated SDK).';
 
