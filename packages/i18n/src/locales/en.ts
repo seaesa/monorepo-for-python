@@ -42,6 +42,8 @@ export const en = {
       email: 'Email',
       password: 'Password',
       confirmPassword: 'Confirm password',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
       fullName: 'Full name',
     },
     login: {

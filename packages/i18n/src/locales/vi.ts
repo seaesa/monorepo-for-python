@@ -38,6 +38,8 @@ export const vi: Messages = {
       email: 'Email',
       password: 'Mật khẩu',
       confirmPassword: 'Xác nhận mật khẩu',
+      showPassword: 'Hiện mật khẩu',
+      hidePassword: 'Ẩn mật khẩu',
       fullName: 'Họ và tên',
     },
     login: {

@@ -18,6 +18,17 @@ test('a form complains on submit, not on entering a field', async ({ page }) => 
   await expect(page.getByText(validation.missing)).toBeVisible();
 });
 
+test('a password can be shown and hidden again', async ({ page }) => {
+  await page.goto(routes.login());
+  const password = page.locator('input[name=password]');
+  await password.fill('typed-by-hand');
+  await page.getByRole('button', { name: auth.fields.showPassword }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: auth.fields.hidePassword }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(password).toHaveValue('typed-by-hand');
+});
+
 test('a failed action says so and is undone on screen', async ({ page }) => {
   await signUp(page);
   await page.goto(routes.tasks());

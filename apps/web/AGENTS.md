@@ -27,7 +27,7 @@ src/
   components/reui/        ReUI components from the @reui registry (CLI-managed, stamped @ts-nocheck, locked)
   components/blocks/      sections adapted from blocks.so (created with the first one): props in, no API or translation inside
   components/design-system/  shared app components composed from ui/ (ListStates, FilterTabs)
-  components/form/        FormInput, FormRootError (RHF bindings, translated errors)
+  components/form/        FormInput, PasswordField, FormRootError (RHF bindings, translated errors)
   components/             providers.tsx, theme-provider.tsx
   lib/                    env.ts, utils.ts (cn), i18n-server.ts (getServerT for metadata)
   styles/globals.css      Tailwind entry; imports @repo/theme/web.css — no tokens here

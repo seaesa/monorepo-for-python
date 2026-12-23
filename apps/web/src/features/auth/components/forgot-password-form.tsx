@@ -2,8 +2,8 @@
 import { useForgotPasswordForm } from '@repo/core/auth';
 import { useTranslation } from '@repo/i18n';
 
+import { Login08 } from '@/components/blocks/login-08';
 import { TextLink } from '@/components/design-system/text-link';
-import { FormCard } from '@/components/form/form-card';
 import { FormInput } from '@/components/form/form-input';
 import { FormNotice } from '@/components/form/form-notice';
 import { FormRootError } from '@/components/form/form-root-error';
@@ -29,7 +29,15 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <FormCard title={t('auth.forgot.title')} description={t('auth.forgot.description')}>
+    <Login08
+      title={t('auth.forgot.title')}
+      description={t('auth.forgot.description')}
+      footer={
+        <TextLink href={routes.login()} size="sm" tone="muted" isSubtle>
+          {t('auth.forgot.backToLogin')}
+        </TextLink>
+      }
+    >
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           <FormRootError errors={form.formState.errors} />
@@ -44,13 +52,8 @@ export function ForgotPasswordForm() {
             {form.formState.isSubmitting && <Spinner />}
             {form.formState.isSubmitting ? t('auth.forgot.submitting') : t('auth.forgot.submit')}
           </Button>
-          <div className="text-center">
-            <TextLink href={routes.login()} size="sm" tone="muted">
-              {t('auth.forgot.backToLogin')}
-            </TextLink>
-          </div>
         </FieldGroup>
       </form>
-    </FormCard>
+    </Login08>
   );
 }

@@ -5,7 +5,7 @@ export function CenteredScreen({ corner, children }: { corner?: ReactNode; child
   return (
     <main className="relative flex min-h-svh items-center justify-center bg-muted/40 p-6">
       {corner ? <div className="absolute top-4 right-4">{corner}</div> : null}
-      <div className="w-full max-w-sm">{children}</div>
+      <div className="w-full max-w-md">{children}</div>
     </main>
   );
 }

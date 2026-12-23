@@ -2,8 +2,8 @@
 import { useVerifyEmailForm } from '@repo/core/auth';
 import { useTranslation } from '@repo/i18n';
 
+import { Login08 } from '@/components/blocks/login-08';
 import { Text } from '@/components/design-system/text';
-import { FormCard } from '@/components/form/form-card';
 import { FormInput } from '@/components/form/form-input';
 import { FormNotice } from '@/components/form/form-notice';
 import { FormRootError } from '@/components/form/form-root-error';
@@ -42,7 +42,7 @@ export function VerifyEmailForm({ token }: { token: string }) {
   }
 
   return (
-    <FormCard title={t('auth.verify.title')} description={t('auth.verify.description')}>
+    <Login08 title={t('auth.verify.title')} description={t('auth.verify.description')}>
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           <FormRootError errors={form.formState.errors} />
@@ -58,6 +58,6 @@ export function VerifyEmailForm({ token }: { token: string }) {
           </Button>
         </FieldGroup>
       </form>
-    </FormCard>
+    </Login08>
   );
 }

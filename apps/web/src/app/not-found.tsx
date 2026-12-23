@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { getServerT } from '@/lib/i18n-server';
 import { routes } from '@/lib/routes';
+import { cn } from '@/lib/utils';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
@@ -21,7 +22,7 @@ export default async function NotFound() {
           <EmptyTitle>{t('notFound.title')}</EmptyTitle>
           <EmptyDescription>{t('notFound.description')}</EmptyDescription>
         </EmptyHeader>
-        <Link href={routes.overview()} className={buttonVariants({ variant: 'outline' })}>
+        <Link href={routes.overview()} className={cn(buttonVariants({ variant: 'outline' }))}>
           {t('notFound.home')}
         </Link>
       </Empty>

@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 
-import { FormCard } from '@/components/form/form-card';
+import { Login08 } from '@/components/blocks/login-08';
 import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface FormNoticeProps {
   title: string;
@@ -15,10 +16,10 @@ interface FormNoticeProps {
 /** The card a form shows instead of itself once it is done (or cannot run): text plus one link. */
 export function FormNotice({ title, description, actionLabel, href, variant }: FormNoticeProps) {
   return (
-    <FormCard title={title} description={description}>
-      <Link href={href} className={buttonVariants({ variant })}>
+    <Login08 title={title} description={description}>
+      <Link href={href} className={cn(buttonVariants({ variant }), 'w-full')}>
         {actionLabel}
       </Link>
-    </FormCard>
+    </Login08>
   );
 }
