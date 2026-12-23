@@ -35,7 +35,7 @@
     "ui:registry": "node tools/lint/ui-registry.mjs",
     "lint:workspaces": "node tools/lint/workspace-check.mjs",
     "prepare": "lefthook install && (test -n \"$CI\" || pnpm skills:install)",
-    "skills:install": "DO_NOT_TRACK=1 skills install --frozen-lockfile -a claude-code -y",
+    "skills:install": "DO_NOT_TRACK=1 skills install --frozen-lockfile -a claude-code",
     "sync:check": "node tools/sync/check.mjs",
     "test": "turbo test",
     "theme": "pnpm --filter @repo/theme generate && pnpm --filter @repo/theme check",
@@ -71,7 +71,7 @@
     "oxlint-tsgolint": "catalog:",
     "pnpm": "12.21.0",
     "sherif": "1.13.0",
-    "skills": "1.10.1",
+    "skills": "1.12.1",
     "squawk-cli": "2.74.0",
     "turbo": "2.11.13",
     "type-coverage": "2.31.2"

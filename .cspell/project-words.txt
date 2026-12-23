@@ -79,3 +79,6 @@ urql
 usehooks
 valtio
 worklets
+domutils
+plists
+globparts

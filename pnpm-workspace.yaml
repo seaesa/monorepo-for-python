@@ -14,14 +14,24 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - i18next@26.5.12
   - knip@6.44.0
-  - '@expo/cli@58.1.21'
-  - '@expo/metro-config@58.0.23'
+  - '@expo/cli@58.1.21 || 58.1.27'
+  - '@expo/metro-config@58.0.23 || 58.0.29'
   - '@expo/router-server@58.0.23'
-  - babel-preset-expo@58.0.26
+  - babel-preset-expo@58.0.26 || 58.0.32
   - expo-file-system@58.0.14
-  - expo@58.0.26
-  - expo-router@58.0.32
-  - skills@1.10.1
+  - expo@58.0.26 || 58.1.5
+  - expo-router@58.0.32 || 58.1.2
+  - '@expo/config-plugins@58.0.15'
+  - '@expo/config@58.0.14'
+  - '@expo/inline-modules@0.2.12'
+  - '@expo/local-build-cache-provider@58.0.14'
+  - '@expo/plist@0.10.3'
+  - '@expo/prebuild-config@58.0.22'
+  - expo-modules-autolinking@58.1.1
+  - expo-modules-core@58.2.4
+  - expo-linking@58.0.18
+  - expo-splash-screen@58.0.16
+  - expo-updates@58.0.25
 
 # One React for the whole monorepo (Expo SDK 58 pins 19.3.0). Shared packages are
 # symlinked, so a second React version would be bundled twice -> "Invalid hook call".
@@ -29,6 +39,10 @@ overrides:
   react: 19.3.0
   react-dom: 19.3.0
   '@types/react': ~19.3.0
+  # Security fixes for versions the parent package pins exactly; drop a line once the parent moves on.
+  '@hey-api/shared>cross-spawn': ^7.1.1
+  '@hey-api/shared>semver': ^7.8.6
+  '@hey-api/json-schema-ref-parser>js-yaml': ^4.3.2
 
 # @hey-api/openapi-ts (codegen) runs on the compiler API, which TypeScript 7 no longer ships.
 # api-client alone stays on 6 until hey-api supports 7; everything else uses the default catalog.
@@ -70,3 +84,10 @@ packageExtensions:
 permissions:
   '@tanstack/react-table':
     skills: true
+
+# Accepted advisories for `pnpm audit`; reasons and expiry dates are in osv-scanner.toml.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+    - GHSA-rwwr-mcmf-whxp

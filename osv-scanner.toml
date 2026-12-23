@@ -1,7 +1,67 @@
 # Accepted vulnerabilities. Each entry needs a reason and an expiry; the scan fails again after
 # `ignoreUntil`, so the exception gets re-checked instead of living forever.
-#
-# [[IgnoredVulns]]
-# id = "GHSA-xxxx-xxxx-xxxx" # package: short description
-# ignoreUntil = 2027-01-01
-# reason = "Why it does not reach production, and what unblocks the fix."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249" # minimatch globparts amplification
+ignoreUntil = 2027-03-22
+reason = "Fix only in the next major, outside the ranges of our tooling. Dev/build-time only; patterns are ours."
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c" # glob ignore patterns lack braceExpandMax
+ignoreUntil = 2027-03-22
+reason = "Fix only in the next major, outside the ranges of our tooling. Dev/build-time only; patterns are ours."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4" # minimatch.escape() is not literal
+ignoreUntil = 2027-03-22
+reason = "Fix only in the next major, outside the ranges of our tooling. Dev/build-time only; patterns are ours."
+
+[[IgnoredVulns]]
+id = "GHSA-rwwr-mcmf-whxp" # plist binary parser recursion
+ignoreUntil = 2027-03-22
+reason = "Only `expo prebuild` reads plists, from our own Xcode project. Fix only in plist 5 (major); simple-plist still wants 3."
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf" # domutils removeSubsets CPU use
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr" # domutils getFeed amplification
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w" # domutils find() quadratic time
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762" # domutils
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj" # domutils
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp" # domutils
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4" # css-what selector delimiters
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942" # css-what
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff" # css-what
+ignoreUntil = 2027-03-22
+reason = "Only our own markup is parsed (bundled SVGs), never user input. Fix needs domutils 4 / css-what 8 (majors), which the parents do not accept yet."
