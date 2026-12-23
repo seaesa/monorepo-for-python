@@ -19,7 +19,7 @@ export default function ProfileScreen() {
   const logout = useLogout();
 
   return (
-    <SafeAreaView edges={['top']} className="bg-background flex-1">
+    <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <ScrollView contentContainerClassName="gap-6 p-6">
         <View className="items-center gap-4">
           <Avatar alt={user?.fullName ?? ''} className="size-20">

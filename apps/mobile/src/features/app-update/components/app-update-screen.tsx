@@ -21,7 +21,7 @@ export function AppUpdateScreen() {
   const { t } = useTranslation();
   const url = storeUrl();
   return (
-    <View className="bg-background flex-1 justify-center p-6">
+    <View className="flex-1 justify-center bg-background p-6">
       <Card className="mx-auto w-full max-w-sm">
         <CardHeader>
           <CardTitle>{t('appUpdate.title')}</CardTitle>

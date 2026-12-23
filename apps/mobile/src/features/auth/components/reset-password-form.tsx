@@ -60,7 +60,7 @@ export function ResetPasswordForm({ token = '' }: { token?: string }) {
       </Button>
       <Link
         href={routes.forgotPassword()}
-        className="text-muted-foreground text-center text-sm underline"
+        className="text-center text-sm text-muted-foreground underline"
       >
         {t('auth.reset.requestNew')}
       </Link>

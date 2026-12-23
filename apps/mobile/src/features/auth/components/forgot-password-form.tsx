@@ -19,7 +19,7 @@ export function ForgotPasswordForm() {
       <View className="gap-4">
         <Text variant="strong">{t('auth.forgot.sentTitle')}</Text>
         <Text variant="muted">{t('auth.forgot.sentDescription', { email: sentTo })}</Text>
-        <Link href={routes.login()} className="text-foreground text-center text-sm underline">
+        <Link href={routes.login()} className="text-center text-sm text-foreground underline">
           {t('auth.forgot.backToLogin')}
         </Link>
       </View>
@@ -43,7 +43,7 @@ export function ForgotPasswordForm() {
           {form.formState.isSubmitting ? t('auth.forgot.submitting') : t('auth.forgot.submit')}
         </Text>
       </Button>
-      <Link href={routes.login()} className="text-muted-foreground text-center text-sm underline">
+      <Link href={routes.login()} className="text-center text-sm text-muted-foreground underline">
         {t('auth.forgot.backToLogin')}
       </Link>
     </View>

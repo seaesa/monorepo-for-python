@@ -46,7 +46,7 @@
       "files": ["apps/mobile/**"],
       "options": {
         "sortTailwindcss": {
-          "stylesheet": "./apps/mobile/src/global.css",
+          "stylesheet": "./apps/web/src/styles/globals.css",
           "functions": ["cn", "cva"]
         }
       }
@@ -59,7 +59,6 @@
     "**/.venv/**",
     "**/coverage/**",
     "**/dist/**",
-    "**/generated/**",
     "apps/api/**",
     "apps/mobile/expo-env.d.ts",
     "apps/mobile/src/components/ui/**",

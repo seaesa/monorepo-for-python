@@ -22,7 +22,7 @@ src/
     verify-email.tsx         top level, outside both Stack.Protected guards (a link works signed in or out)
   features/<feature>/components/   feature UI: auth, todos, preferences, notifications
   features/<feature>/hooks/        mobile-only hooks of one feature (use-push-registration.ts)
-  components/ui/             React Native Reusables components (CLI-managed, aligned to maia)
+  components/ui/             React Native Reusables components (CLI-managed, aligned to vega)
   components/form/           FormInput, FormRootError (RHF bindings, translated errors)
   components/providers.tsx   QueryClientProvider + AppState focus wiring
   lib/                       setup.ts (setupCore + configureNotifications), env.ts, storage.ts (SecureStore),
@@ -41,7 +41,7 @@ src/
 - UI: React Native Reusables (`npx @react-native-reusables/cli@latest add <name>`), never hand-copied. Answer **No** to overwrite prompts. Text must be wrapped in `<Text>` from `@/components/design-system/text` (`variant`, `tone`, `struck`); icons use `@/components/design-system/icon` (`tone`). A call site may only place a generated part (margins, flex, size): colour, shape and type belong to a variant in `components/design-system/` (`shadcn/no-restyle`).
 - **After adding an RNR component, align it** (typecheck points at the first two):
   1. Icons: RNR ships `lucide-react-native`; replace with the Hugeicons icon the web version uses (`<Icon icon={Cancel01Icon} />`, from `@hugeicons/core-free-icons`). Lucide is not installed.
-  2. Shape/size: copy the maia classes from the same component in `apps/web/src/components/ui` (e.g. `rounded-4xl`, `h-9`, flat variants, same size/variant names). Drop DOM-only selectors (`has-*`, `aria-*`, `group/*`) or keep them inside `Platform.select({ web })`.
+  2. Shape/size: copy the vega classes from the same component in `apps/web/src/components/ui` (e.g. `rounded-md`, `h-9`, same size/variant names). Drop DOM-only selectors (`has-*`, `aria-*`, `group/*`) or keep them inside `Platform.select({ web })`.
   3. Run `pnpm theme` (root) — the CLI must not have written tokens into `global.css`.
 - Styling: Uniwind = Tailwind **v4** syntax, same utilities and tokens as web. Color props on native components use the `accent-` prefix (`placeholderTextColorClassName="accent-muted-foreground"`).
 - Fonts: one family (`fontFamily.sans` from `@repo/theme`) with real weights loaded in `lib/fonts.ts`; `font-medium`/`font-semibold` work as on web. `Text` and `Input` apply `font-sans`.

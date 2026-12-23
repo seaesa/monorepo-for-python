@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
   cn(
-    "group shrink-0 flex-row items-center justify-center gap-1.5 rounded-4xl border border-transparent",
+    "group shrink-0 flex-row items-center justify-center gap-1.5 rounded-md border border-transparent",
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     })
@@ -25,9 +25,9 @@ const buttonVariants = cva(
           })
         ),
         outline: cn(
-          "border-border bg-input/30 active:bg-input/50",
+          "border-border bg-background active:bg-muted dark:border-input dark:bg-input/30 dark:active:bg-input/50 shadow-xs",
           Platform.select({
-            web: "hover:bg-input/50",
+            web: "hover:bg-muted dark:hover:bg-input/50",
           })
         ),
         secondary: cn(
@@ -41,11 +41,11 @@ const buttonVariants = cva(
         link: "",
       },
       size: {
-        // Same size names and values as apps/web/src/components/ui/button.tsx (maia).
-        default: "h-9 px-3",
-        xs: "h-6 gap-1 px-2.5",
-        sm: "h-8 gap-1 px-3",
-        lg: "h-10 px-4",
+        // Same size names and values as apps/web/src/components/ui/button.tsx (vega).
+        default: "h-9 px-2.5",
+        xs: "h-6 gap-1 px-2",
+        sm: "h-8 gap-1 px-2.5",
+        lg: "h-10 px-2.5",
         icon: "size-9",
         "icon-xs": "size-6",
         "icon-sm": "size-8",

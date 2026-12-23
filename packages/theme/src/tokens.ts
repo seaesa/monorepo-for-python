@@ -2,7 +2,7 @@
  * Design tokens — the single source of truth for web and mobile.
  *
  * Edit this file, then run `pnpm theme` (repo root). Never edit `src/generated/*`.
- * Values are the shadcn "maia" neutral palette in oklch. Token names follow the
+ * Values are the shadcn "vega" neutral palette in oklch. Token names follow the
  * shadcn convention so `bg-background`, `text-muted-foreground`, … work on both
  * platforms and new shadcn / React Native Reusables components pick them up.
  */
@@ -76,7 +76,7 @@ export const colors = {
   },
 } as const;
 
-/** Base radius in rem; the scale below multiplies it (shadcn maia scale). */
+/** Base radius in rem; the scale below multiplies it (shadcn scale). */
 export const radius = 0.625;
 
 export const radiusScale = {
@@ -90,7 +90,7 @@ export const radiusScale = {
 } as const;
 
 /**
- * Font family — must support Vietnamese (Figtree, the maia default, does not).
+ * Font family — must support Vietnamese (Figtree does not).
  * Web loads it with `next/font` (Be_Vietnam_Pro), mobile with expo-font `fontDefinitions`
  * under this exact family name so `font-medium` etc. map to real weights natively.
  * Weights shipped on both: 400, 500, 600, 700.

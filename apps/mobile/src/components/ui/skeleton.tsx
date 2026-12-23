@@ -27,7 +27,7 @@ function Skeleton({
     }),
     [sv]
   )
-  return <Animated.View style={style} className={cn("bg-muted rounded-xl", className)} {...props} />
+  return <Animated.View style={style} className={cn("bg-muted rounded-md", className)} {...props} />
 }
 
 export { Skeleton }

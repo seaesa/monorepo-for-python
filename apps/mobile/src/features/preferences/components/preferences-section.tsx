@@ -18,12 +18,12 @@ function Segmented<T extends string>({
   label: (option: T) => string;
 }) {
   return (
-    <View className="bg-muted flex-row gap-1 rounded-4xl p-1">
+    <View className="flex-row gap-1 rounded-lg bg-muted p-1">
       {options.map((option) => (
         <Button
           key={option}
           size="sm"
-          variant={option === value ? 'secondary' : 'ghost'}
+          variant={option === value ? 'outline' : 'ghost'}
           className="flex-1"
           onPress={() => onChange(option)}
         >

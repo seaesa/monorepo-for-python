@@ -14,7 +14,7 @@ export function AuthScreen({ variant }: { variant: 'login' | 'register' }) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="bg-background flex-1"
+      className="flex-1 bg-background"
     >
       <ScrollView
         contentContainerClassName="flex-grow justify-center gap-6 p-6"

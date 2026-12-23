@@ -10,7 +10,7 @@ function Input({
     <TextInput
       placeholderTextColorClassName="accent-muted-foreground"
       className={cn(
-        "border-input bg-input/30 text-foreground flex h-9 w-full min-w-0 flex-row items-center rounded-4xl border px-3 py-1 font-sans text-base leading-5",
+        "border-input dark:bg-input/30 text-foreground flex h-9 w-full min-w-0 flex-row items-center rounded-md border bg-transparent px-2.5 py-1 font-sans text-base leading-5 shadow-xs",
         props.editable === false &&
           cn(
             "opacity-50",

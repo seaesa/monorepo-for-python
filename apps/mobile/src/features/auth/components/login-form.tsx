@@ -46,7 +46,7 @@ export function LoginForm() {
       </Text>
       <Link
         href={routes.forgotPassword()}
-        className="text-muted-foreground text-center text-sm underline"
+        className="text-center text-sm text-muted-foreground underline"
       >
         {t('auth.login.forgot')}
       </Link>

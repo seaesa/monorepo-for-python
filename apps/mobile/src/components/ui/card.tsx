@@ -11,7 +11,7 @@ function Card({
     <TextClassContext.Provider value="text-card-foreground">
       <View
         className={cn(
-          "border-foreground/10 bg-card flex flex-col gap-6 overflow-hidden rounded-2xl border py-6",
+          "border-foreground/10 bg-card flex flex-col gap-6 overflow-hidden rounded-xl border py-6 shadow-xs",
           className
         )}
         {...props}
@@ -24,7 +24,7 @@ function CardHeader({
   className,
   ...props
 }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return <View className={cn("flex flex-col gap-2 px-6", className)} {...props} />
+  return <View className={cn("flex flex-col gap-1 px-6", className)} {...props} />
 }
 
 function CardTitle({
@@ -54,7 +54,7 @@ function CardContent({
   className,
   ...props
 }: React.ComponentProps<typeof View> & React.RefAttributes<View>) {
-  return <View className={cn("px-6", className)} {...props} />
+  return <View className={cn("flex flex-col gap-3 px-6", className)} {...props} />
 }
 
 function CardFooter({

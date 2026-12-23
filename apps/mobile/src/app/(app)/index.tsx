@@ -9,7 +9,7 @@ import { TodoList } from '@/features/todos/components/todo-list';
 export default function TodosScreen() {
   const { t } = useTranslation();
   return (
-    <SafeAreaView edges={['top']} className="bg-background flex-1">
+    <SafeAreaView edges={['top']} className="flex-1 bg-background">
       <Text variant="h3" className="mx-4 mt-4">
         {t('todos.title')}
       </Text>
