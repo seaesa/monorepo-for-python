@@ -206,10 +206,12 @@ component is added with the shadcn CLI. Layout tags (`div`, `main`, `section`, `
 classes only (`repo/feature-markup`); text is `<Text>`, never `p`/`h1`…`h6` (`docs/conventions.md`). Enforced by `react/forbid-elements`. Mobile follows the same rule with React
 Native Reusables (`no-restricted-imports` on the `react-native` controls).
 
-Where a web component comes from, in this order: a shadcn primitive (`pnpm --filter web ui:add
-<name>` → `components/ui`), then a [ReUI](https://reui.io) component built on it (`ui:add
-@reui/<name>` → `components/reui`), then our own composition in `components/design-system` or
-the feature. Both generated folders are locked (`pnpm lint:ui`); wrap them, never edit them.
+Every web component has one source, the first that has it: [ReUI](https://reui.io) (`pnpm --filter
+web ui:add @reui/<name>` → `components/reui`), then shadcn for what ReUI does not ship (`ui:add
+<name>` → `components/ui`), then our own part in `components/design-system`. Both generated folders
+are locked (`pnpm lint:ui`, which also refuses a component present in both); wrap them, never edit
+them. A whole section starts from a [blocks.so](https://blocks.so) block (`ui:add
+@blocks-so/<name>` → `components/blocks`, ours to edit). Details: `docs/conventions.md`.
 Lists and tables use our data table kit (`apps/web/AGENTS.md`), not ReUI's data grid.
 
 ### Agent MCP servers and skills

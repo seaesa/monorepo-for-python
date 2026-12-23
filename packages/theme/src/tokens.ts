@@ -5,6 +5,7 @@
  * Values are the shadcn "vega" neutral palette in oklch. Token names follow the
  * shadcn convention so `bg-background`, `text-muted-foreground`, … work on both
  * platforms and new shadcn / React Native Reusables components pick them up.
+ * For ReUI, a state's `…Foreground` is its text on its own pale tint (`success-light`), not on the solid.
  */
 
 export const colors = {
@@ -24,6 +25,7 @@ export const colors = {
     accent: 'oklch(0.97 0 0)',
     accentForeground: 'oklch(0.205 0 0)',
     destructive: 'oklch(0.577 0.245 27.325)',
+    destructiveForeground: 'oklch(0.577 0.245 27.325)',
     border: 'oklch(0.922 0 0)',
     input: 'oklch(0.922 0 0)',
     ring: 'oklch(0.708 0 0)',
@@ -41,8 +43,13 @@ export const colors = {
     sidebarBorder: 'oklch(0.922 0 0)',
     sidebarRing: 'oklch(0.708 0 0)',
     success: 'oklch(0.56 0.15 150)',
+    successForeground: 'oklch(0.56 0.15 150)',
     warning: 'oklch(0.6 0.15 60)',
+    warningForeground: 'oklch(0.6 0.15 60)',
     info: 'oklch(0.55 0.18 255)',
+    infoForeground: 'oklch(0.55 0.18 255)',
+    invert: 'oklch(0.205 0 0)',
+    invertForeground: 'oklch(0.985 0 0)',
   },
   dark: {
     background: 'oklch(0.145 0 0)',
@@ -60,6 +67,7 @@ export const colors = {
     accent: 'oklch(0.269 0 0)',
     accentForeground: 'oklch(0.985 0 0)',
     destructive: 'oklch(0.704 0.191 22.216)',
+    destructiveForeground: 'oklch(0.704 0.191 22.216)',
     border: 'oklch(1 0 0 / 10%)',
     input: 'oklch(1 0 0 / 15%)',
     ring: 'oklch(0.556 0 0)',
@@ -77,8 +85,13 @@ export const colors = {
     sidebarBorder: 'oklch(1 0 0 / 10%)',
     sidebarRing: 'oklch(0.556 0 0)',
     success: 'oklch(0.74 0.16 150)',
+    successForeground: 'oklch(0.74 0.16 150)',
     warning: 'oklch(0.8 0.15 75)',
+    warningForeground: 'oklch(0.8 0.15 75)',
     info: 'oklch(0.72 0.14 250)',
+    infoForeground: 'oklch(0.72 0.14 250)',
+    invert: 'oklch(0.371 0 0)',
+    invertForeground: 'oklch(0.985 0 0)',
   },
 } as const;
 

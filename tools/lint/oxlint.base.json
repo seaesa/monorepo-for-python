@@ -650,8 +650,13 @@
       }
     },
     {
-      // The one place that styles the generated parts: project variants, tones and form bindings.
-      "files": ["apps/*/src/components/design-system/**", "apps/*/src/components/form/**"],
+      // The one place that styles the generated parts: project variants, tones, form bindings and
+      // the blocks adapted from blocks.so.
+      "files": [
+        "apps/*/src/components/design-system/**",
+        "apps/*/src/components/form/**",
+        "apps/web/src/components/blocks/**"
+      ],
       "rules": {
         "shadcn/no-restyle": "off",
         "shadcn/no-arbitrary-values": "off",

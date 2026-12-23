@@ -3,7 +3,7 @@ import { useCurrentUser, useResendVerification } from '@repo/core/auth';
 import { useTranslation } from '@repo/i18n';
 
 import { Text } from '@/components/design-system/text';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/reui/alert';
 import { Button } from '@/components/ui/button';
 
 /** Soft gate: an unverified account can sign in, but business endpoints stay locked. */

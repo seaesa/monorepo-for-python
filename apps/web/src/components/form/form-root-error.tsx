@@ -4,7 +4,7 @@ import type { FieldErrors } from 'react-hook-form';
 
 import { translateMessage, useTranslation } from '@repo/i18n';
 
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/reui/alert';
 
 /** Renders the server error set by `applyServerErrors` (`root.server`), translated. */
 export function FormRootError({ errors }: { errors: FieldErrors }) {

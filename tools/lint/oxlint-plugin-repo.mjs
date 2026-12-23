@@ -876,8 +876,8 @@ const utilityOf = (token) => token.slice(token.lastIndexOf(':') + 1).replace(/^[
  * imported from option `layoutOnlyFrom`, default `@/components/design-system/`) a
  * class may only lay it out (LAYOUT_CLASS, whose value may be a named `(--custom)` property, and a
  * grid template, which has no scale, may be written out `grid-cols-[…]`); a
- * colour, border, radius, shadow, type size or an arbitrary `[…]` value is a look, and a look lives in `components/ui` (shadcn), `components/reui`
- * or a named variant in `components/design-system`. `style` may only set CSS custom properties.
+ * colour, border, radius, shadow, type size or an arbitrary `[…]` value is a look, and a look lives in `components/reui`, `components/ui` (shadcn),
+ * a block in `components/blocks` or a named variant in `components/design-system`. `style` may only set CSS custom properties.
  */
 const featureMarkup = {
   meta: {
@@ -909,7 +909,7 @@ const featureMarkup = {
       if (looks.length === 0) return;
       context.report({
         node,
-        message: `"${looks.join(' ')}" is a look, not layout. Use a part from components/ui or components/reui (search the registry first: \`pnpm --filter web exec shadcn search @shadcn @reui -q <name>\`), or a named variant in components/design-system (Text for type). A plain element or a design-system part only takes layout classes here.`,
+        message: `"${looks.join(' ')}" is a look, not layout. Use a part from components/reui or components/ui (search the registries first: \`pnpm --filter web exec shadcn search @reui @blocks-so @shadcn -q <name>\`), a block in components/blocks, or a named variant in components/design-system (Text for type). A plain element or a design-system part only takes layout classes here.`,
       });
     };
     // Class strings a file names once (`const box = '…'`), read where they are used.
@@ -1002,7 +1002,7 @@ const isCustomProperty = (prop) =>
     (prop.key.type === 'Identifier' && prop.key.name.startsWith('--')));
 
 /**
- * A screen does not rebuild what the shadcn or ReUI registry ships. A feature file named like a
+ * A screen does not rebuild what the ReUI or shadcn registry ships. A feature file named like a
  * registry item (`stepper.tsx`, `timeline.tsx`) is refused. Option `registry`: path (from the repo
  * root) of the item list written by `node tools/lint/ui-registry.mjs`.
  */
@@ -1038,7 +1038,7 @@ const registryFirst = {
 };
 
 const registries = new Map();
-/** Item name → the first registry listing it (`@shadcn` before `@reui`). */
+/** Item name → the first registry listing it (`@reui` before `@shadcn`). */
 function loadRegistry(file) {
   const map = new Map();
   if (!existsSync(file)) return map;

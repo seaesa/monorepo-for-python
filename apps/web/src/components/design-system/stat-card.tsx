@@ -27,7 +27,7 @@ interface StatCardProps {
   value: ReactNode;
   icon: IconSvgElement;
   tone?: Tone;
-  /** Beside the figure: a `TrendBadge` or a `ToneBadge`. */
+  /** Beside the figure: a `TrendBadge` or a `Badge`. */
   badge?: ReactNode;
   /** One line that says what the figure is measured against. */
   note?: ReactNode;

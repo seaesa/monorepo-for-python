@@ -1,7 +1,7 @@
 import { ArrowDownRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
-import { ToneBadge } from './tone-badge';
+import { Badge } from '@/components/reui/badge';
 
 interface TrendBadgeProps {
   /** Percent against the earlier period. */
@@ -14,12 +14,12 @@ interface TrendBadgeProps {
 export function TrendBadge({ change, goodDirection }: TrendBadgeProps) {
   const isRise = change >= 0;
   const isGood = isRise === (goodDirection === 'up');
-  const judged = isGood ? 'success' : 'danger';
+  const judged = isGood ? 'success-light' : 'destructive-light';
   return (
-    <ToneBadge tone={goodDirection && change !== 0 ? judged : 'neutral'}>
+    <Badge variant={goodDirection && change !== 0 ? judged : 'secondary'} radius="full">
       <HugeiconsIcon icon={isRise ? ArrowUpRight01Icon : ArrowDownRight01Icon} />
       {isRise ? '+' : ''}
       {change}%
-    </ToneBadge>
+    </Badge>
   );
 }

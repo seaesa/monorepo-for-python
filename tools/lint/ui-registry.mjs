@@ -1,6 +1,6 @@
-// Writes tools/lint/ui-registry.json: the component names the shadcn registry and every registry
-// in apps/web/components.json ship. `repo/registry-first` reads it. Re-run after upgrading shadcn
-// or adding a registry:  node tools/lint/ui-registry.mjs
+// Writes tools/lint/ui-registry.json: the component names every registry in apps/web/components.json
+// ships, in order of preference, shadcn last. `repo/registry-first` and `ui-lock.mjs` read it.
+// Re-run after upgrading shadcn or adding a registry:  node tools/lint/ui-registry.mjs
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -9,7 +9,7 @@ const OUT = 'tools/lint/ui-registry.json';
 const LIMIT = '5000';
 
 const config = JSON.parse(readFileSync(`${WEB}/components.json`, 'utf8'));
-const registries = ['@shadcn', ...Object.keys(config.registries ?? {})];
+const registries = [...Object.keys(config.registries ?? {}), '@shadcn'];
 const list = {};
 for (const registry of registries) {
   const out = execFileSync(
@@ -17,9 +17,9 @@ for (const registry of registries) {
     ['exec', 'shadcn', 'search', registry, '--json', '--limit', LIMIT, '--type', 'ui'],
     { cwd: WEB, encoding: 'utf8' },
   );
-  list[registry] = JSON.parse(out)
-    .items.map((item) => item.name)
-    .toSorted();
+  const names = JSON.parse(out).items.map((item) => item.name);
+  // @blocks-so ships whole blocks only, no component to list.
+  if (names.length > 0) list[registry] = names.toSorted();
 }
 writeFileSync(OUT, `${JSON.stringify(list, null, 2)}\n`);
 console.log(
