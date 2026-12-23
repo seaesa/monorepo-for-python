@@ -6,5 +6,5 @@ from app.shared.schemas import Schema
 
 
 class PushDeviceRegister(Schema):
-    token: str = Field(pattern=r"^(Expo|Exponent)PushToken\[.+\]$", max_length=255)
+    token: str = Field(pattern=r"^(Expo|Exponent)PushToken\[[^\x00\n]+\]$", max_length=255)
     platform: Literal["ios", "android"]

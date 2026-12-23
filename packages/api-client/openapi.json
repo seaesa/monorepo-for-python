@@ -2569,7 +2569,7 @@
           "token": {
             "type": "string",
             "maxLength": 255,
-            "pattern": "^(Expo|Exponent)PushToken\\[.+\\]$",
+            "pattern": "^(Expo|Exponent)PushToken\\[[^\\x00\\n]+\\]$",
             "title": "Token"
           },
           "platform": {

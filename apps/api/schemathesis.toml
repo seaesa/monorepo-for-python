@@ -2,6 +2,11 @@
 # /openapi.json and fails on 5xx, responses that break the schema, and valid input the API
 # rejects. Silence a check per operation only with a reason; never disable one globally.
 
+[generation]
+# Every text field refuses U+0000 (`Schema` base, tested in tests/shared/test_schemas.py), a rule
+# the schema does not spell out per field; without this the run fails whenever one is generated.
+allow-x00 = false
+
 [checks]
 # TRACE/CONNECT answer 405 without an `Allow` header from the ASGI server, not from our code.
 unsupported_method.enabled = false

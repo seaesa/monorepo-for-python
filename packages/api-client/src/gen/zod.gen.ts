@@ -109,7 +109,7 @@ export const zPermission = z.enum(['users:read']);
  * PushDeviceRegister
  */
 export const zPushDeviceRegister = z.object({
-    token: z.string().max(255).regex(/^(Expo|Exponent)PushToken\[.+\]$/),
+    token: z.string().max(255).regex(/^(Expo|Exponent)PushToken\[[^\x00\n]+\]$/),
     platform: z.enum(['ios', 'android'])
 });
 
