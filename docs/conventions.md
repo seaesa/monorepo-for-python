@@ -118,10 +118,14 @@ Before building a screen, a section or a part by hand, read how others built it:
    `shadcn view @blocks-so/<name>`.
 3. **shadcn's blocks**: `shadcn view <name>` for `login-01`…`05`, `signup-01`…`05`,
    `sidebar-01`…`16`, `dashboard-01`.
+4. **shadcn.io** for a part neither registry has (file upload, date input, tags input, image
+   cropper, tour): `https://www.shadcn.io/ui/<name>.md`, the parts, props and keyboard use. It is an
+   independent site, not shadcn/ui. Read the page only: its `button` and `input` are a second copy
+   of ours, installing takes a personal token, and its paid blocks may not go into a starter kit.
 
 ReUI's own blocks and templates are paid: look at the previews, there is no source to read.
 
-These are references and `ui:add` refuses them. Take the arrangement and the idea, then build it to
+All four are references and `ui:add` refuses them. Take the arrangement and the idea, then build it to
 fit the feature: parts from `components/ui`, a file named for its purpose
 (`form-card.tsx`, not `login-08.tsx`), `<Text>` for `<p>`/`<h3>`, Hugeicons, colour tokens,
 translations, our forms, and the loading, empty and error states a sample leaves out.

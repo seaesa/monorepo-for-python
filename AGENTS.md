@@ -210,7 +210,7 @@ Every web component has one source, the first that has it: [ReUI](https://reui.i
 what ReUI does not ship, then our own part in `components/design-system`. `pnpm --filter web ui:add
 <name>` picks between the first two and puts both in `components/ui`. That folder is locked
 (`pnpm lint:ui`); wrap its parts, never edit them. Before building a screen or section by hand, read a reference: ReUI's free examples,
-[blocks.so](https://blocks.so), shadcn's blocks. They are never installed (`ui:add` refuses them);
+[blocks.so](https://blocks.so), shadcn's blocks, [shadcn.io](https://www.shadcn.io). They are never installed (`ui:add` refuses them);
 build the idea from our own parts. Lists and tables use `DataTable`, our wrapper of ReUI's data
 grid. Details: `docs/conventions.md`.
 
