@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { createQueryClient, setupCore } from '@repo/core';
 import { handleAuthStorageChange } from '@repo/core/auth';
@@ -23,13 +24,16 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => handleAuthStorageChange(event.key));
 }
 
+/** One toast per message: three failed clicks are not three toasts. */
+const showError = (message: string) => toast.error(message, { id: message });
+
 function RealtimeConnection() {
   useRealtimeConnection();
   return null;
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(createQueryClient);
+  const [queryClient] = useState(() => createQueryClient({ onError: showError }));
 
   return (
     <NuqsAdapter>

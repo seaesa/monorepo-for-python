@@ -21,15 +21,19 @@ import { unregisterCurrentPushDevice } from '../notifications';
 import type { ChangePasswordValues, RegisterValues, ResetPasswordValues } from './schemas';
 import { useAuthStore, useIsAuthenticated } from './store';
 
+/** `useApiForm` puts these errors on the form, so they are not reported a second time. */
+const FORM_ERROR = { silent: true };
+
 export function useLogin() {
   const setTokens = useAuthStore((s) => s.setTokens);
-  return useMutation({ ...loginMutation(), onSuccess: setTokens });
+  return useMutation({ ...loginMutation(), meta: FORM_ERROR, onSuccess: setTokens });
 }
 
 export function useRegister() {
   const setTokens = useAuthStore((s) => s.setTokens);
   const mutation = useMutation({
     ...registerMutation({ headers: acceptLanguage() }),
+    meta: FORM_ERROR,
     onSuccess: setTokens,
   });
   return {
@@ -80,6 +84,7 @@ export function useVerifyEmail() {
   const queryClient = useQueryClient();
   return useMutation({
     ...verifyEmailMutation(),
+    meta: FORM_ERROR,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: getMeQueryKey() }),
   });
 }
@@ -89,13 +94,20 @@ export function useResendVerification() {
 }
 
 export function useForgotPassword() {
-  return useMutation({ ...forgotPasswordMutation({ headers: acceptLanguage() }) });
+  return useMutation({
+    ...forgotPasswordMutation({ headers: acceptLanguage() }),
+    meta: FORM_ERROR,
+  });
 }
 
 /** Resetting the password revokes every token, so the old session is useless. */
 export function useResetPassword() {
   const dropSession = useDropSession();
-  const mutation = useMutation({ ...resetPasswordMutation(), onSuccess: dropSession });
+  const mutation = useMutation({
+    ...resetPasswordMutation(),
+    meta: FORM_ERROR,
+    onSuccess: dropSession,
+  });
   return {
     ...mutation,
     submit: ({ confirmPassword: _, ...body }: ResetPasswordValues) =>
@@ -106,7 +118,11 @@ export function useResetPassword() {
 /** Changing the password revokes every token (including this one). */
 export function useChangePassword() {
   const dropSession = useDropSession();
-  const mutation = useMutation({ ...changePasswordMutation(), onSuccess: dropSession });
+  const mutation = useMutation({
+    ...changePasswordMutation(),
+    meta: FORM_ERROR,
+    onSuccess: dropSession,
+  });
   return {
     ...mutation,
     submit: ({ confirmPassword: _, ...body }: ChangePasswordValues) =>

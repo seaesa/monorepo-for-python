@@ -152,7 +152,8 @@ function useInvalidateTasks() {
 
 export function useCreateTask() {
   const onSettled = useInvalidateTasks();
-  return useMutation({ ...createTaskMutation(), onSettled });
+  // The composer shows the error on its field.
+  return useMutation({ ...createTaskMutation(), meta: { silent: true }, onSettled });
 }
 
 export function useUpdateTask() {

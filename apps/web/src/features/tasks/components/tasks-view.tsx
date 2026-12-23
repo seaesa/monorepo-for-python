@@ -14,7 +14,7 @@ export function TasksView() {
       <PageBody>
         <TaskComposer />
         <TaskList />
-      </PageBody>{' '}
+      </PageBody>
     </>
   );
 }

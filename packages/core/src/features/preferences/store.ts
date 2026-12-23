@@ -5,6 +5,7 @@ import { persist } from 'zustand/middleware';
 import { i18n, resolveLocale, type Locale } from '@repo/i18n';
 
 import { STORAGE_KEYS } from '#/config';
+import { zodErrorMap } from '#/lib/form';
 import { persistStorage } from '#/lib/storage';
 
 export const THEME_MODES = ['system', 'light', 'dark'] as const;
@@ -45,10 +46,8 @@ export const usePreferencesStore = create<PreferencesState>()(
 
 let detectLocale: () => string | null | undefined = () => null;
 
-/** Switch i18n and Zod's built-in messages together. */
 function applyLocale(locale: Locale) {
   if (i18n.language !== locale) void i18n.changeLanguage(locale);
-  z.config(locale === 'vi' ? z.locales.vi() : z.locales.en());
 }
 
 const effectiveLocale = (preferred: Locale | null) => preferred ?? resolveLocale(detectLocale());
@@ -56,6 +55,7 @@ const effectiveLocale = (preferred: Locale | null) => preferred ?? resolveLocale
 /** Apply the detected locale now and keep i18n in sync with the store from then on. */
 export function initPreferences(detect: () => string | null | undefined) {
   detectLocale = detect;
+  z.config({ customError: zodErrorMap });
   applyLocale(effectiveLocale(null));
   usePreferencesStore.subscribe((state, prev) => {
     if (state.locale !== prev.locale) applyLocale(effectiveLocale(state.locale));

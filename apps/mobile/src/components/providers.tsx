@@ -1,6 +1,6 @@
 import { focusManager, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { Alert, AppState, Platform } from 'react-native';
 
 import { createQueryClient } from '@repo/core';
 import { useRealtimeConnection } from '@repo/core/realtime';
@@ -11,7 +11,9 @@ function RealtimeConnection() {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(createQueryClient);
+  const [queryClient] = useState(() =>
+    createQueryClient({ onError: (message) => Alert.alert(message) }),
+  );
 
   // Treat "app in foreground" as window focus so stale queries refetch on resume.
   useEffect(() => {

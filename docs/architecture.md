@@ -64,7 +64,8 @@ One envelope, everywhere:
 - `details` carries `FieldError`s for 422 validation **and** for domain errors raised with
   `field=…`, so a form can put every message on its own input.
 - Clients never display `message`: `applyServerErrors` translates `errors.<code>` or
-  `validation.<code>` from `packages/i18n` and falls back to `root.server`.
+  `validation.<code>` from `packages/i18n` and falls back to `root.server`; an unknown code reads as
+  a general error. A failed action outside a form is reported by `createQueryClient({ onError })`.
 
 ## Auth
 

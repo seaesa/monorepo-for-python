@@ -41,7 +41,8 @@ src/
   apps only lay out `FormInput`s and call `onSubmit`. If web and mobile forms differ in more than
   markup, the difference belongs in the hook.
 - Features shipped: `auth` (session, account lifecycle forms), `preferences` (locale, theme),
-  `tasks` (reference CRUD: infinite list, optimistic toggle/delete, realtime), `notifications`
+  `tasks` (reference CRUD: infinite list, optimistic toggle/delete, realtime), `files` (`uploadFile`),
+  `notifications`
   (push device registration; unregistered on logout).
 - One feature imports another only through its `index.ts`; `lib/` imports no feature
   (`pnpm lint:deps` enforces both).
@@ -68,11 +69,20 @@ storage → apply detected locale → rehydrate preferences (locale/theme) → r
 `useAuthStore.hydrated` flips last: gate UI on it and both language and tokens are ready.
 Persisted stores use `persistStorage` (delegates to the platform storage plugged in at setup).
 
+## Failed actions
+
+`createQueryClient({ onError })` reports every failed mutation (web: toast, mobile: alert), so no
+screen has to remember it. A mutation whose error is shown elsewhere (a form) sets
+`meta: { silent: true }`. Failed loads are not reported: `ListStates` shows them with a retry; pass
+it `isLoadingError`, so a failed refresh does not take away rows that are already on screen.
+
 ## Form errors
 
-`applyServerErrors(error, form.setError)` puts every `FieldError` from the API on its field and
-anything else on `root.server`, translated via `translateApiCode` (`errors.<code>` or
-`validation.<code>`, with `params`). Custom Zod messages are i18n keys
+`applyServerErrors(error, form)` puts every `FieldError` from the API on its field and anything
+else on `root.server`, translated via `translateApiCode` (`errors.<code>` or `validation.<code>`,
+with `params`); a code without a text reads as a general error, never as the server's English.
+Zod's built-in issues use the same texts (`zodErrorMap`). Errors appear on submit, not on leaving a
+field. Custom Zod messages are i18n keys
 (`"validation.passwordsMismatch"`), rendered with `translateMessage`.
 
 ```bash

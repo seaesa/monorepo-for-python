@@ -17,6 +17,8 @@ import { usePushDeviceStore } from './store';
 export function useRegisterPushDevice() {
   const setToken = usePushDeviceStore((s) => s.setToken);
   return useMutation({
+    // Runs by itself at sign-in; the user did nothing that could fail.
+    meta: { silent: true },
     mutationFn: ({ locale, ...body }: PushDeviceRegister & { locale: Locale }) =>
       registerPushDevice({ body, headers: { 'Accept-Language': locale }, throwOnError: true }),
     onSuccess: (_, { token }) => setToken(token),

@@ -8,6 +8,7 @@ import { useTaskComposerForm } from '@repo/core/tasks';
 import { useTranslation } from '@repo/i18n';
 
 import { FormInput } from '@/components/form/form-input';
+import { FormRootError } from '@/components/form/form-root-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -38,6 +39,9 @@ export function TaskComposer() {
       <Button type="submit" disabled={form.formState.isSubmitting}>
         {t('tasks.add')}
       </Button>
+      <div className="basis-full empty:hidden">
+        <FormRootError errors={form.formState.errors} />
+      </div>
     </form>
   );
 }

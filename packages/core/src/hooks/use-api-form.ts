@@ -4,14 +4,16 @@ import type { z } from 'zod';
 
 import { applyServerErrors } from '../lib/form';
 
-/** `useForm` pre-wired with a Zod schema (usually one generated from the backend). */
+/**
+ * `useForm` pre-wired with a Zod schema (usually one generated from the backend). Errors appear on
+ * submit, then follow the typing: entering and leaving a field is not a mistake yet.
+ */
 export function useZodForm<TInput extends FieldValues, TOutput extends FieldValues>(
   schema: z.ZodType<TOutput, TInput>,
   props?: Omit<UseFormProps<TInput, unknown, TOutput>, 'resolver'>,
 ) {
   return useForm<TInput, unknown, TOutput>({
     resolver: zodResolver(schema),
-    mode: 'onTouched',
     ...props,
   });
 }
@@ -38,7 +40,7 @@ export function useApiForm<TInput extends FieldValues, TOutput extends FieldValu
       const result = await submit(values);
       onSuccess?.(result, values);
     } catch (error) {
-      applyServerErrors(error, form.setError);
+      applyServerErrors(error, form);
     }
   });
   return { form, onSubmit };

@@ -18,7 +18,7 @@ const SHOWN = 5;
 /** The newest tasks: the first rows of the task list, which it shares its cache with. */
 export function RecentTasks() {
   const { t } = useTranslation();
-  const { tasks, isPending, isError, refetch } = useTaskList(DEFAULT_TASK_LIST);
+  const { tasks, isPending, isLoadingError, refetch } = useTaskList(DEFAULT_TASK_LIST);
   const recent = tasks.slice(0, SHOWN);
   return (
     <Card size="sm">
@@ -31,7 +31,7 @@ export function RecentTasks() {
       <CardContent>
         <ListStates
           isPending={isPending}
-          isError={isError}
+          isError={isLoadingError}
           isEmpty={recent.length === 0}
           onRetry={() => void refetch()}
           skeleton={<Skeleton className="h-32" />}

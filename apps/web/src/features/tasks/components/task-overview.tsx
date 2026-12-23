@@ -32,7 +32,7 @@ export function TaskOverview() {
       <PageBody>
         <ListStates
           isPending={stats.isPending}
-          isError={stats.isError}
+          isError={stats.isLoadingError}
           isEmpty={false}
           onRetry={() => void stats.refetch()}
           skeleton={<Skeleton className="h-36" />}

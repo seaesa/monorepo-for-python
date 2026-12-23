@@ -78,8 +78,7 @@ const COLUMNS: DataColumn<TaskRead>[] = [
 export function TaskList() {
   const { t } = useTranslation();
   const { list, update } = useTaskListUrl();
-  const { tasks, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useTaskList(list);
+  const { tasks, hasNextPage, isFetchingNextPage, ...query } = useTaskList(list);
   // Rows come a page at a time, so headers do not sort: the server's order stands.
   const table = useDataTable({
     id: 'tasks',
@@ -91,10 +90,10 @@ export function TaskList() {
 
   return (
     <ListStates
-      isPending={isPending}
-      isError={isError}
+      isPending={query.isPending}
+      isError={query.isLoadingError}
       isEmpty={false}
-      onRetry={() => void refetch()}
+      onRetry={() => void query.refetch()}
       skeleton={<TaskListSkeleton />}
       errorTitle={t('tasks.loadError')}
       emptyTitle={t('tasks.empty.title')}
@@ -131,13 +130,20 @@ export function TaskList() {
         }
         footer={
           hasNextPage ? (
-            <Button
-              variant="outline"
-              disabled={isFetchingNextPage}
-              onClick={() => void fetchNextPage()}
-            >
-              {isFetchingNextPage ? t('common.loading') : t('tasks.loadMore')}
-            </Button>
+            <>
+              {query.isFetchNextPageError ? (
+                <Text size="sm" tone="muted">
+                  {t('tasks.loadError')}
+                </Text>
+              ) : null}
+              <Button
+                variant="outline"
+                disabled={isFetchingNextPage}
+                onClick={() => void query.fetchNextPage()}
+              >
+                {isFetchingNextPage ? t('common.loading') : t('tasks.loadMore')}
+              </Button>
+            </>
           ) : null
         }
       />

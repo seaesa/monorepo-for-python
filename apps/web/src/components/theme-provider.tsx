@@ -48,7 +48,8 @@ function ThemeHotkey() {
         return;
       }
 
-      if (event.key.toLowerCase() !== 'd') {
+      // A password manager filling a field sends a `keydown` without `key`.
+      if (typeof event.key !== 'string' || event.key.toLowerCase() !== 'd') {
         return;
       }
 
