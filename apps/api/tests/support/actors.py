@@ -5,7 +5,7 @@ from typing import Any
 
 from httpx import AsyncClient
 
-from tests.support.api import AuthApi, NotificationsApi, TasksApi, UsersApi, expect
+from tests.support.api import AuthApi, FilesApi, NotificationsApi, TasksApi, UsersApi, expect
 from tests.support.data import UserData
 from tests.support.mailbox import Mailbox
 
@@ -37,6 +37,10 @@ class Actor:
     @property
     def tasks(self) -> TasksApi:
         return TasksApi(self.http, self.access_token)
+
+    @property
+    def files(self) -> FilesApi:
+        return FilesApi(self.http, self.access_token)
 
     @property
     def notifications(self) -> NotificationsApi:

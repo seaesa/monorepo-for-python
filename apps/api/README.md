@@ -7,7 +7,7 @@ pnpm infra:up                          # from the root: Postgres + Redis + Mailp
 uv sync
 uv run alembic upgrade head
 uv run fastapi dev src/app/main.py     # http://localhost:8000/docs
-uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks --ack-type when_executed
+uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks app.modules.files.tasks --ack-type when_executed
 ```
 
 Development settings come from the committed `.env.development`; override locally in `.env`.

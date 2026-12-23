@@ -100,6 +100,8 @@ the rule wins.
 | A push notification                                          | copy in `apps/api/.../<module>/templates.py` → `NotificationService.notify(user_id, copy)` after commit                                                                |
 | A transactional email                                        | template in `apps/api/.../<module>/templates.py` → `await send_email.kiq(...)` after commit                                                                            |
 | Background or slow work                                      | taskiq task in `apps/api/.../<module>/tasks.py`, enqueued after commit                                                                                                 |
+| A periodic job                                               | taskiq task with a `schedule` in `apps/api/.../<module>/tasks.py`, listed in the `scheduler` script                                                                    |
+| An uploaded file                                             | `uploadFile` from `@repo/core/files`; the record keeps the returned file id                                                                                            |
 | UI text                                                      | `packages/i18n/src/locales/en.ts` + `vi.ts`                                                                                                                            |
 | Color / radius / font                                        | `packages/theme/src/tokens.ts` → `pnpm theme`                                                                                                                          |
 | A screen                                                     | `apps/<app>/src/app/…` (routing only) + `apps/<app>/src/features/<feature>/components/`                                                                                |
@@ -288,10 +290,11 @@ CI (`.github/workflows/ci.yml`) runs the same plus `alembic check` and commitlin
 
 ```bash
 pnpm install && (cd apps/api && uv sync)
-pnpm infra:up                     # Postgres + Redis + Mailpit (docker compose)
+pnpm infra:up                     # Postgres + Redis + S3 + Mailpit (docker compose)
 pnpm --filter api db:migrate      # apply migrations
 pnpm dev:web | pnpm dev:mobile    # API (8000) + web (3000) | API + Expo (8081)
 pnpm --filter api worker          # taskiq worker
+pnpm --filter api scheduler       # queues the periodic jobs (run one)
 pnpm codegen | pnpm theme         # regenerate contract | tokens
 pnpm format | pnpm lint:fix       # auto-fix
 pnpm check                        # everything CI checks except expo-doctor and the API job

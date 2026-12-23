@@ -124,6 +124,7 @@ class ErrorCode(StrEnum):
     VALIDATION_ERROR = "validation_error"
     RATE_LIMITED = "rate_limited"
     APP_UPDATE_REQUIRED = "app_update_required"
+    FILE_NOT_UPLOADED = "file_not_uploaded"
     HTTP_ERROR = "http_error"
     INTERNAL_ERROR = "internal_error"
 

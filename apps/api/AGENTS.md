@@ -7,7 +7,7 @@ Python 3.13, managed by **uv** (never pip/poetry). Run everything with `uv run �
 ```
 src/app/
   main.py            create_app(): middleware, error handlers, routers, Socket.IO mount, DI
-  worker.py          taskiq broker (Redis streams) + per-process container (WorkerContainer)
+  worker.py          taskiq broker (Redis streams), scheduler, per-process container (WorkerContainer)
   core/              cross-cutting infra — no business logic
     config.py        Settings (pydantic-settings, env / .env) + production guards
     database.py      Base, UUIDPrimaryKeyMixin, TimestampMixin, engine/session factories
@@ -18,6 +18,7 @@ src/app/
     security.py      password hashing (argon2), JWT TokenEncoder (access/refresh/one-shot)
     mail.py          EmailSender protocol: console / smtp / outbox implementations
     push.py          PushSender protocol: console / expo / outbox implementations
+    storage.py       ObjectStorage protocol: signed upload/download links on an S3-compatible bucket
     rate_limit.py    Redis fixed-window limiter + `rate_limit(scope)` dependency
     request_id.py    RequestIdMiddleware (X-Request-ID, bound to structlog)
     metrics.py       Prometheus counters/histogram + /metrics endpoint
@@ -32,9 +33,9 @@ src/app/
   modules/
     __init__.py      MODULE_PROVIDERS + MODULE_ROUTERS + REALTIME_EVENTS registry
     <module>/        models · schemas · repository · service · provider · router · tasks · events · templates
-                     shipped: auth, users, tasks (reference example), notifications, health
+                     shipped: auth, users, tasks (reference example), files, notifications, health
 migrations/          Alembic (async), file names prefixed by date
-tests/               pytest against real Postgres + Redis (db `app_test`, redis db 15)
+tests/               pytest against real Postgres + Redis + S3 (db `app_test`, redis db 15, bucket `app-files-test`)
 scripts/export_openapi.py   writes ../../packages/api-client/openapi.json
 ```
 
@@ -70,7 +71,7 @@ their dependencies through `__init__`.
 - **Routers:** `APIRouter(prefix=…, tags=[…], route_class=DishkaRoute)`. Inject with `FromDishka[Service]`; auth with `user: CurrentUser`. Always annotate the return type (it becomes the response schema). Path params are camelCase: `Annotated[uuid.UUID, Path(alias="taskId")]` with `"/{taskId}"`.
 - **operationId = handler function name**, and the TS SDK is named after it (`list_tasks` → `listTasks`, `listTasksOptions`). Names must be unique across the API (`tests/core/test_openapi.py` checks this) and should be `verb_noun`.
 - **DI:** each module has a `provider.py` (`Provider` with `scope = Scope.REQUEST`, `provide(Class)`); register it in `MODULE_PROVIDERS`. App-wide singletons (engine, Redis, settings, `RealtimePublisher`) live in `core/ioc.py`.
-- **Background work:** taskiq tasks in `<module>/tasks.py`: `@broker.task async def …(…, container: AsyncContainer = WorkerContainer)`, resolving services with `async with container() as scope: await scope.get(X)`. Enqueue with `await task.kiq(...)` after commit. Retries use `stamina.retry_context(on=<transient errors>)` inside the task. Add a new `tasks.py` to the `worker` script in `package.json`. Tests use an in-memory broker that runs each task inside the request, and stamina retries without waiting.
+- **Background work:** taskiq tasks in `<module>/tasks.py`: `@broker.task async def …(…, container: AsyncContainer = WorkerContainer)`, resolving services with `async with container() as scope: await scope.get(X)`. Enqueue with `await task.kiq(...)` after commit. Retries use `stamina.retry_context(on=<transient errors>)` inside the task. Add a new `tasks.py` to the `worker` script in `package.json`. A periodic job adds `schedule=[{"cron": …}]` to `@broker.task` and its file to the `scheduler` script; it must be harmless when it runs twice. Tests use an in-memory broker that runs each task inside the request, and stamina retries without waiting.
 - **Realtime:** Socket.IO at `/ws/socket.io` on the API origin; clients send `auth: { token }` and join room `user:<id>` (all their devices). Define payloads in `<module>/events.py` (subclass `Event`, set `event_name = "<module>.<what>"`), add them to `REALTIME_EVENTS`, inject `RealtimePublisher` in the service and call `await self.realtime.to_user(user_id, event)` after commit. Run `pnpm codegen` so the frontend gets the typed event.
 - **PATCH bodies:** a nullable column is `X | None` (an explicit `null` clears it); a non-nullable one is `Annotated[X | None, NotNull] = None`, so `{"field": null}` is a 422 instead of a database error and OpenAPI shows the field as non-nullable. Omitting the field still means "leave it alone". A boolean field in a body is `StrictBool` (`0` is not `false`). Text containing a NUL character is refused by the `Schema` base (Postgres cannot store it).
 - **Pagination:** cursor based. The filter subclasses `CursorParams` (`limit`, `cursor`); the repository applies a keyset predicate (`tuple_(Model.created_at, Model.id) < tuple_(*params.after)`) and fetches `limit + 1`; the service returns `CursorPage[<X>Read].create(items, limit, cursor_of)`, which yields `{items, nextCursor}` with `nextCursor: null` on the last page.
@@ -78,6 +79,7 @@ their dependencies through `__init__`.
 - **Auth gates:** `CurrentUser` for anything a signed-in user may do (profile, change password, delete account); `CurrentVerifiedUser` for business endpoints, which answer `403 email_not_verified` while `REQUIRE_EMAIL_VERIFICATION` is on. Unverified users can still log in.
 - **Rate limits:** add `Depends(rate_limit("<scope>"))` to credential endpoints (`login`, `register`, `email` scopes exist; add a scope to `Settings.rate_limit_for`). The limiter counts per email (`by_email=True`) or per IP and answers `429 rate_limited` with `Retry-After`.
 - **Email:** never send inline. Render a template (`modules/auth/templates.py`), then `await send_email.kiq(...)` from `modules/users/tasks.py`; the task resolves `EmailSender` from the worker container. HTML and text come from the Jinja layouts in `core/templates/` via `render_email`. Local development uses `EMAIL_BACKEND=console` or `smtp` → Mailpit; tests use `outbox`, which collects messages in `OutboxEmailSender.messages`.
+- **Files:** the bytes never pass through the API. `POST /files` stores a row and answers a signed link that accepts one PUT of the declared type and size; the client PUTs, then `POST /files/{id}/confirm` checks the object is there. Clients use `uploadFile` from `@repo/core/files`. A record that has a file keeps its `StoredFile` id. Deleting only clears the owner: the hourly `remove_unused_files` job removes the bytes, then the row, once it is a day old. Allowed types and the size limit are in `modules/files/schemas.py`.
 - **Push notifications:** other modules call `NotificationService.notify(user_id, copy, data)` after
   their commit, where `copy` is a `PushCopy` (`{locale: PushContent(title, body)}`) built in the
   module's `templates.py`. Delivery is a taskiq task that renders each device in the locale it
@@ -135,13 +137,14 @@ their dependencies through `__init__`.
 uv sync                                  # install
 uv add <pkg> / uv add --dev <pkg>        # dependencies (updates uv.lock; commit it)
 uv run fastapi dev src/app/main.py       # http://localhost:8000/docs
-uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks --ack-type when_executed
+uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks app.modules.files.tasks --ack-type when_executed
+uv run taskiq scheduler app.worker:scheduler app.modules.files.tasks  # queues the periodic jobs; run one
 uv run alembic upgrade head | uv run alembic check
 uv run ruff check --fix . && uv run ruff format .
 uv run mypy . && uv run basedpyright      # two type checkers, strict, src and tests
 uv run vulture                           # dead code; vulture_whitelist.py lists names used by name
 uv run lint-imports && uv run deptry src # layer contracts, declared dependencies
-uv run pytest                            # needs `pnpm infra:up` (real Postgres + Redis)
+uv run pytest                            # needs `pnpm infra:up` (real Postgres + Redis + S3)
 uv run pytest tests/modules/tasks -q     # one module while iterating
 ```
 

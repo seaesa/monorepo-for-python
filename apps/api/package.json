@@ -5,7 +5,8 @@
   "description": "Turborepo wrapper around the uv-managed FastAPI project. Python deps live in pyproject.toml.",
   "scripts": {
     "dev": "uv run fastapi dev src/app/main.py --port 8000",
-    "worker": "uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks --ack-type when_executed",
+    "worker": "uv run taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks app.modules.files.tasks --ack-type when_executed",
+    "scheduler": "uv run taskiq scheduler app.worker:scheduler app.modules.files.tasks",
     "lint": "uv run ruff check . && uv run ruff format --check . && uv run lint-imports && uv run deptry src && uv run vulture",
     "format": "uv run ruff check --fix . && uv run ruff format .",
     "typecheck": "uv run mypy . && uv run basedpyright",

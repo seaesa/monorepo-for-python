@@ -1,6 +1,6 @@
 # The whole stack in containers: `docker compose -f docker-compose.full.yml up --build`
 # Local development stays in docker-compose.yml (infrastructure only, apps on the host).
-name: monorepo-full
+name: monorepo-python-full
 
 x-api-environment: &api-environment
   ENVIRONMENT: production
@@ -14,6 +14,12 @@ x-api-environment: &api-environment
   SMTP_HOST: mailpit
   SMTP_PORT: '1025'
   PUSH_BACKEND: expo
+  STORAGE_ENDPOINT_URL: http://rustfs:9000
+  # Links are opened by the browser, which reaches the store through the host's port.
+  STORAGE_PUBLIC_URL: http://localhost:9018
+  STORAGE_ACCESS_KEY: devaccess
+  STORAGE_SECRET_KEY: devaccess
+  STORAGE_BUCKET: app-files
 
 services:
   postgres:
@@ -35,10 +41,22 @@ services:
       interval: 5s
       retries: 10
 
-  # Catches every email the API sends. Web UI: http://localhost:8025
+  # Catches every email the API sends. Web UI: http://localhost:8029
   mailpit:
     image: axllent/mailpit:v1.27
-    ports: ['8025:8025']
+    ports: ['8029:8025']
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: devaccess
+      RUSTFS_SECRET_KEY: devaccess
+    ports: ['9018:9000']
+    volumes: [rustfs-data:/data]
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/health/ready']
+      interval: 5s
+      retries: 20
 
   api:
     build: ./apps/api
@@ -54,15 +72,27 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+      rustfs: { condition: service_healthy }
 
   worker:
     build: ./apps/api
-    command: taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks --ack-type when_executed --workers 2
+    command: taskiq worker app.worker:broker app.modules.users.tasks app.modules.notifications.tasks app.modules.files.tasks --ack-type when_executed --workers 2
     environment:
       <<: *api-environment
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to a random 32+ character secret}
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rustfs: { condition: service_healthy }
+
+  # Queues the scheduled jobs. Exactly one replica: each one would queue every job again.
+  scheduler:
+    build: ./apps/api
+    command: taskiq scheduler app.worker:scheduler app.modules.files.tasks
+    environment:
+      <<: *api-environment
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to a random 32+ character secret}
+    depends_on:
       redis: { condition: service_healthy }
 
   web:
@@ -78,3 +108,4 @@ services:
 
 volumes:
   postgres-data:
+  rustfs-data:

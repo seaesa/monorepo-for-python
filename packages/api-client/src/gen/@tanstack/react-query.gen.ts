@@ -4,8 +4,8 @@ import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutation
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { changePassword, createTask, deleteMe, deleteTask, forgotPassword, getMe, getTask, getTaskStats, healthCheck, listTasks, listUsers, login, logout, type Options, refreshToken, register, registerPushDevice, resendVerification, resetPassword, sendTestPush, unregisterPushDevice, updateMe, updateTask, verifyEmail } from '../sdk.gen';
-import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateTaskData, CreateTaskError, CreateTaskResponse, DeleteMeData, DeleteMeError, DeleteMeResponse, DeleteTaskData, DeleteTaskError, DeleteTaskResponse, ForgotPasswordData, ForgotPasswordError, ForgotPasswordResponse, GetMeData, GetMeError, GetMeResponse, GetTaskData, GetTaskError, GetTaskResponse, GetTaskStatsData, GetTaskStatsError, GetTaskStatsResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, ListTasksData, ListTasksError, ListTasksResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterPushDeviceData, RegisterPushDeviceError, RegisterPushDeviceResponse, RegisterResponse, ResendVerificationData, ResendVerificationError, ResendVerificationResponse, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, SendTestPushData, SendTestPushError, UnregisterPushDeviceData, UnregisterPushDeviceError, UnregisterPushDeviceResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTaskData, UpdateTaskError, UpdateTaskResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse } from '../types.gen';
+import { changePassword, confirmFile, createFile, createTask, deleteFile, deleteMe, deleteTask, forgotPassword, getFileDownload, getMe, getTask, getTaskStats, healthCheck, listTasks, listUsers, login, logout, type Options, refreshToken, register, registerPushDevice, resendVerification, resetPassword, sendTestPush, unregisterPushDevice, updateMe, updateTask, verifyEmail } from '../sdk.gen';
+import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, ConfirmFileData, ConfirmFileError, ConfirmFileResponse, CreateFileData, CreateFileError, CreateFileResponse, CreateTaskData, CreateTaskError, CreateTaskResponse, DeleteFileData, DeleteFileError, DeleteFileResponse, DeleteMeData, DeleteMeError, DeleteMeResponse, DeleteTaskData, DeleteTaskError, DeleteTaskResponse, ForgotPasswordData, ForgotPasswordError, ForgotPasswordResponse, GetFileDownloadData, GetFileDownloadError, GetFileDownloadResponse, GetMeData, GetMeError, GetMeResponse, GetTaskData, GetTaskError, GetTaskResponse, GetTaskStatsData, GetTaskStatsError, GetTaskStatsResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, ListTasksData, ListTasksError, ListTasksResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterPushDeviceData, RegisterPushDeviceError, RegisterPushDeviceResponse, RegisterResponse, ResendVerificationData, ResendVerificationError, ResendVerificationResponse, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, SendTestPushData, SendTestPushError, UnregisterPushDeviceData, UnregisterPushDeviceError, UnregisterPushDeviceResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTaskData, UpdateTaskError, UpdateTaskResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -520,6 +520,75 @@ export const updateTaskMutation = (options?: Partial<Options<UpdateTaskData>>): 
     const mutationOptions: UseMutationOptions<UpdateTaskResponse, AxiosError<UpdateTaskError>, Options<UpdateTaskData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateTask({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Create File
+ */
+export const createFileMutation = (options?: Partial<Options<CreateFileData>>): UseMutationOptions<CreateFileResponse, AxiosError<CreateFileError>, Options<CreateFileData>> => {
+    const mutationOptions: UseMutationOptions<CreateFileResponse, AxiosError<CreateFileError>, Options<CreateFileData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createFile({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Confirm File
+ */
+export const confirmFileMutation = (options?: Partial<Options<ConfirmFileData>>): UseMutationOptions<ConfirmFileResponse, AxiosError<ConfirmFileError>, Options<ConfirmFileData>> => {
+    const mutationOptions: UseMutationOptions<ConfirmFileResponse, AxiosError<ConfirmFileError>, Options<ConfirmFileData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await confirmFile({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getFileDownloadQueryKey = (options: Options<GetFileDownloadData>) => createQueryKey('getFileDownload', options);
+
+/**
+ * Get File Download
+ */
+export const getFileDownloadOptions = (options: Options<GetFileDownloadData>) => queryOptions<GetFileDownloadResponse, AxiosError<GetFileDownloadError>, GetFileDownloadResponse, ReturnType<typeof getFileDownloadQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getFileDownload({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getFileDownloadQueryKey(options)
+});
+
+/**
+ * Delete File
+ */
+export const deleteFileMutation = (options?: Partial<Options<DeleteFileData>>): UseMutationOptions<DeleteFileResponse, AxiosError<DeleteFileError>, Options<DeleteFileData>> => {
+    const mutationOptions: UseMutationOptions<DeleteFileResponse, AxiosError<DeleteFileError>, Options<DeleteFileData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteFile({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

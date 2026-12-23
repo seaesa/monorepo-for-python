@@ -11,6 +11,8 @@ dependencies = [
     "aiosmtplib>=5.1.3",
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "boto3>=1.45.7",
+    "botocore>=1.45.7",
     "dishka>=1.10.1",
     "email-validator>=2.4.0",
     "fastapi[standard]>=0.165.0",
@@ -41,6 +43,7 @@ dev = [
     "asgi-lifespan>=2.1.0",
     "asyncpg-stubs>=0.32.0",
     "basedpyright>=1.40.2",
+    "boto3-stubs[s3]>=1.45.7",
     "deptry>=0.25.1",
     "diff-cover>=11.0.5",
     "hypothesis>=6.177.0",
@@ -279,7 +282,7 @@ forbidden_modules = ["app.modules"]
 [[tool.importlinter.contracts]]
 name = "inside a module: router -> service -> repository -> models"
 type = "layers"
-containers = ["app.modules.auth", "app.modules.health", "app.modules.notifications", "app.modules.tasks", "app.modules.users"]
+containers = ["app.modules.auth", "app.modules.files", "app.modules.health", "app.modules.notifications", "app.modules.tasks", "app.modules.users"]
 layers = ["(router)", "(service)", "(repository)", "(models)"]
 # Composition roots: they collect every module to build the DI containers.
 ignore_imports = ["app.core.worker_container -> app.modules", "app.core.ioc -> app.modules"]

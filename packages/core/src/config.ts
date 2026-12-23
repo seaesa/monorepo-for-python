@@ -11,6 +11,9 @@ export const QUERY_MAX_RETRIES = 2;
 /** Lists: a pause in typing this long before the search box queries. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
+/** Files: a stalled connection never ends by itself on a phone, so an upload gives up after this. */
+export const UPLOAD_TIMEOUT_MS = 5 * 60_000;
+
 /** Keys of persisted stores. Changing one logs every user out / resets their preferences. */
 export const STORAGE_KEYS = {
   auth: 'auth',

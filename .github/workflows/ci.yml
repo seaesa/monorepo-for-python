@@ -18,7 +18,7 @@ env:
   LEFTHOOK: 0
 
 jobs:
-  # Backend: lint, strict typing, migrations in sync with models, tests on real Postgres/Redis.
+  # Backend: lint, strict typing, migrations in sync with models, tests on real Postgres/Redis/S3.
   api:
     runs-on: ubuntu-latest
     defaults:
@@ -31,14 +31,22 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: app
-        ports: ['5432:5432']
+        ports: ['5436:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
       redis:
         image: redis:8-alpine
-        ports: ['6379:6379']
+        ports: ['6383:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+      rustfs:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_ACCESS_KEY: devaccess
+          RUSTFS_SECRET_KEY: devaccess
+        ports: ['9018:9000']
+        options: >-
+          --health-cmd "curl -fsS http://127.0.0.1:9000/health/ready" --health-interval 5s --health-retries 20
     # Settings come from the committed `.env.development` (migrations) and `.env.test` (pytest).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,7 +75,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: uv run diff-cover coverage.xml --compare-branch="origin/$BASE_REF" --fail-under=80
 
-  # Browser tests (`apps/web/e2e`): the built web app against the API on real Postgres/Redis.
+  # Browser tests (`apps/web/e2e`): the built web app against the API on real Postgres/Redis/S3.
   browser:
     runs-on: ubuntu-latest
     services:
@@ -77,14 +85,22 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: app
-        ports: ['5432:5432']
+        ports: ['5436:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
       redis:
         image: redis:8-alpine
-        ports: ['6379:6379']
+        ports: ['6383:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+      rustfs:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_ACCESS_KEY: devaccess
+          RUSTFS_SECRET_KEY: devaccess
+        ports: ['9018:9000']
+        options: >-
+          --health-cmd "curl -fsS http://127.0.0.1:9000/health/ready" --health-interval 5s --health-retries 20
     # `next build` does not read `.env.development`: the public values are set here.
     env:
       NEXT_PUBLIC_API_URL: http://localhost:8000

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CreateTaskData, CreateTaskErrors, CreateTaskResponses, DeleteMeData, DeleteMeErrors, DeleteMeResponses, DeleteTaskData, DeleteTaskErrors, DeleteTaskResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetMeData, GetMeErrors, GetMeResponses, GetTaskData, GetTaskErrors, GetTaskResponses, GetTaskStatsData, GetTaskStatsErrors, GetTaskStatsResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterPushDeviceData, RegisterPushDeviceErrors, RegisterPushDeviceResponses, RegisterResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, SendTestPushData, SendTestPushErrors, SendTestPushResponses, UnregisterPushDeviceData, UnregisterPushDeviceErrors, UnregisterPushDeviceResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateTaskData, UpdateTaskErrors, UpdateTaskResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses } from './types.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ConfirmFileData, ConfirmFileErrors, ConfirmFileResponses, CreateFileData, CreateFileErrors, CreateFileResponses, CreateTaskData, CreateTaskErrors, CreateTaskResponses, DeleteFileData, DeleteFileErrors, DeleteFileResponses, DeleteMeData, DeleteMeErrors, DeleteMeResponses, DeleteTaskData, DeleteTaskErrors, DeleteTaskResponses, ForgotPasswordData, ForgotPasswordErrors, ForgotPasswordResponses, GetFileDownloadData, GetFileDownloadErrors, GetFileDownloadResponses, GetMeData, GetMeErrors, GetMeResponses, GetTaskData, GetTaskErrors, GetTaskResponses, GetTaskStatsData, GetTaskStatsErrors, GetTaskStatsResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListUsersData, ListUsersErrors, ListUsersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterPushDeviceData, RegisterPushDeviceErrors, RegisterPushDeviceResponses, RegisterResponses, ResendVerificationData, ResendVerificationErrors, ResendVerificationResponses, ResetPasswordData, ResetPasswordErrors, ResetPasswordResponses, SendTestPushData, SendTestPushErrors, SendTestPushResponses, UnregisterPushDeviceData, UnregisterPushDeviceErrors, UnregisterPushDeviceResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateTaskData, UpdateTaskErrors, UpdateTaskResponses, VerifyEmailData, VerifyEmailErrors, VerifyEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -287,4 +287,47 @@ export const updateTask = <ThrowOnError extends boolean = false>(options: Option
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Create File
+ */
+export const createFile = <ThrowOnError extends boolean = false>(options: Options<CreateFileData, ThrowOnError>): RequestResult<CreateFileResponses, CreateFileErrors, ThrowOnError> => (options.client ?? client).post<CreateFileResponses, CreateFileErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/files',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Confirm File
+ */
+export const confirmFile = <ThrowOnError extends boolean = false>(options: Options<ConfirmFileData, ThrowOnError>): RequestResult<ConfirmFileResponses, ConfirmFileErrors, ThrowOnError> => (options.client ?? client).post<ConfirmFileResponses, ConfirmFileErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/files/{fileId}/confirm',
+    ...options
+});
+
+/**
+ * Get File Download
+ */
+export const getFileDownload = <ThrowOnError extends boolean = false>(options: Options<GetFileDownloadData, ThrowOnError>): RequestResult<GetFileDownloadResponses, GetFileDownloadErrors, ThrowOnError> => (options.client ?? client).get<GetFileDownloadResponses, GetFileDownloadErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/files/{fileId}/download',
+    ...options
+});
+
+/**
+ * Delete File
+ */
+export const deleteFile = <ThrowOnError extends boolean = false>(options: Options<DeleteFileData, ThrowOnError>): RequestResult<DeleteFileResponses, DeleteFileErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFileResponses, DeleteFileErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/api/v1/files/{fileId}',
+    ...options
 });

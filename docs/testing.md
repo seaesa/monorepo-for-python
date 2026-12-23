@@ -4,10 +4,10 @@ Tests exist to protect **business behaviour**: what a user may do, what data the
 system promises to clients. They do not protect pixels, framework behaviour or generated code.
 Fewer tests that each guard a real rule beat many tests that pin implementation details.
 
-| Level        | Where                                 | Command                         | Needs                              |
-| ------------ | ------------------------------------- | ------------------------------- | ---------------------------------- |
-| Backend      | `apps/api/tests/**/test_*.py`         | `pnpm --filter api test`        | Postgres + Redis (`pnpm infra:up`) |
-| Shared logic | `packages/core/src/**/<file>.test.ts` | `pnpm --filter @repo/core test` | nothing                            |
+| Level        | Where                                 | Command                         | Needs                                   |
+| ------------ | ------------------------------------- | ------------------------------- | --------------------------------------- |
+| Backend      | `apps/api/tests/**/test_*.py`         | `pnpm --filter api test`        | Postgres + Redis + S3 (`pnpm infra:up`) |
+| Shared logic | `packages/core/src/**/<file>.test.ts` | `pnpm --filter @repo/core test` | nothing                                 |
 
 `pnpm test` runs both. There are no component, screen or browser tests on purpose: screens are
 thin renderers of core hooks, and the hooks and the API are where behaviour lives.
@@ -26,7 +26,7 @@ generated client, and anything already covered at another layer.
 
 ## Backend (`apps/api/tests`)
 
-Real Postgres and Redis, no database fakes. Each test gets a fresh schema. Tasks go to an
+Real Postgres, Redis and S3 (RustFS), no fakes. Each test gets a fresh schema. Tasks go to an
 in-memory taskiq broker that runs them inside the request, so queued emails and pushes are
 delivered inline (stamina retries without waiting).
 

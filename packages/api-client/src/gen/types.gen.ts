@@ -87,7 +87,7 @@ export type EmailRequest = {
  * frontend gets a TS union and `packages/i18n` must translate each one (type-checked).
  * Add a member here before raising a new code.
  */
-export type ErrorCode = 'bad_request' | 'unauthorized' | 'invalid_credentials' | 'invalid_token' | 'account_disabled' | 'email_not_verified' | 'email_already_verified' | 'forbidden' | 'not_found' | 'conflict' | 'email_taken' | 'validation_error' | 'rate_limited' | 'app_update_required' | 'http_error' | 'internal_error';
+export type ErrorCode = 'bad_request' | 'unauthorized' | 'invalid_credentials' | 'invalid_token' | 'account_disabled' | 'email_not_verified' | 'email_already_verified' | 'forbidden' | 'not_found' | 'conflict' | 'email_taken' | 'validation_error' | 'rate_limited' | 'app_update_required' | 'file_not_uploaded' | 'http_error' | 'internal_error';
 
 export type ErrorParam = string | number | number | boolean;
 
@@ -138,6 +138,83 @@ export type FieldError = {
     params?: {
         [key: string]: ErrorParam;
     } | null;
+};
+
+/**
+ * FileCreate
+ */
+export type FileCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    contentType: FileType;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * FileDownload
+ */
+export type FileDownload = {
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * FileRead
+ */
+export type FileRead = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    contentType: FileType;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Createdat
+     */
+    createdAt: string;
+};
+
+/**
+ * FileType
+ *
+ * What a client may upload. HTML, SVG and scripts could run in a browser, so they stay out.
+ */
+export type FileType = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp' | 'text/plain' | 'text/csv';
+
+/**
+ * FileUpload
+ *
+ * PUT the bytes to `upload_url` with exactly these `headers`, then confirm the file.
+ */
+export type FileUpload = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Uploadurl
+     */
+    uploadUrl: string;
+    /**
+     * Headers
+     */
+    headers: {
+        [key: string]: string;
+    };
 };
 
 /**
@@ -1669,3 +1746,214 @@ export type UpdateTaskResponses = {
 };
 
 export type UpdateTaskResponse = UpdateTaskResponses[keyof UpdateTaskResponses];
+
+export type CreateFileData = {
+    body: FileCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/files';
+};
+
+export type CreateFileErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Too Many Requests
+     */
+    429: ErrorResponse;
+};
+
+export type CreateFileError = CreateFileErrors[keyof CreateFileErrors];
+
+export type CreateFileResponses = {
+    /**
+     * Successful Response
+     */
+    201: FileUpload;
+};
+
+export type CreateFileResponse = CreateFileResponses[keyof CreateFileResponses];
+
+export type ConfirmFileData = {
+    body?: never;
+    path: {
+        /**
+         * Fileid
+         */
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{fileId}/confirm';
+};
+
+export type ConfirmFileErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Too Many Requests
+     */
+    429: ErrorResponse;
+};
+
+export type ConfirmFileError = ConfirmFileErrors[keyof ConfirmFileErrors];
+
+export type ConfirmFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: FileRead;
+};
+
+export type ConfirmFileResponse = ConfirmFileResponses[keyof ConfirmFileResponses];
+
+export type GetFileDownloadData = {
+    body?: never;
+    path: {
+        /**
+         * Fileid
+         */
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{fileId}/download';
+};
+
+export type GetFileDownloadErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Too Many Requests
+     */
+    429: ErrorResponse;
+};
+
+export type GetFileDownloadError = GetFileDownloadErrors[keyof GetFileDownloadErrors];
+
+export type GetFileDownloadResponses = {
+    /**
+     * Successful Response
+     */
+    200: FileDownload;
+};
+
+export type GetFileDownloadResponse = GetFileDownloadResponses[keyof GetFileDownloadResponses];
+
+export type DeleteFileData = {
+    body?: never;
+    path: {
+        /**
+         * Fileid
+         */
+        fileId: string;
+    };
+    query?: never;
+    url: '/api/v1/files/{fileId}';
+};
+
+export type DeleteFileErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Too Many Requests
+     */
+    429: ErrorResponse;
+};
+
+export type DeleteFileError = DeleteFileErrors[keyof DeleteFileErrors];
+
+export type DeleteFileResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteFileResponse = DeleteFileResponses[keyof DeleteFileResponses];

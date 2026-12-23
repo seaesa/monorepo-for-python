@@ -37,15 +37,16 @@ are committed in `apps/*/.env.development`; put personal overrides in an ignored
 mise install
 pnpm install
 (cd apps/api && uv sync)
-pnpm infra:up                  # Postgres + Redis + Mailpit
+pnpm infra:up                  # Postgres + Redis + S3 + Mailpit
 pnpm --filter api db:migrate
 
 pnpm dev:web                   # API http://localhost:8000/docs + web http://localhost:3000
 pnpm dev:mobile                # API + Expo (press i / a / w); native needs a dev build (custom fonts)
 pnpm --filter api worker       # taskiq worker (sends the verification emails)
+pnpm --filter api scheduler    # queues the periodic jobs (removes unused files)
 ```
 
-Verification and reset emails land in Mailpit at http://localhost:8025 (the dev default
+Verification and reset emails land in Mailpit at http://localhost:8029 (the dev default
 `EMAIL_BACKEND=console` only logs them).
 
 ## Documentation

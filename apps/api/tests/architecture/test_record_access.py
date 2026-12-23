@@ -4,13 +4,16 @@ import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+import httpx
 from fastapi import FastAPI
 
 from app.core.config import get_settings
 from app.core.push import OutboxPushSender
 from tests.support.actors import Accounts, Actor
+from tests.support.api import expect
 from tests.support.data import BOB
 
+FILE = b"mine"
 PHONE = "ExponentPushToken[record-access]"
 REFUSED = {403, 404}
 
@@ -29,6 +32,18 @@ async def _task(owner: Actor) -> str:
 
 async def _task_kept(owner: Actor, task_id: str) -> bool:
     return (await owner.tasks.get(task_id)).status_code == 200
+
+
+async def _file(owner: Actor) -> str:
+    upload = expect(await owner.files.create(size=len(FILE)), 201)
+    async with httpx.AsyncClient() as s3:
+        await s3.put(upload["uploadUrl"], content=FILE, headers=upload["headers"])
+    expect(await owner.files.confirm(upload["id"]), 200)
+    return str(upload["id"])
+
+
+async def _file_kept(owner: Actor, file_id: str) -> bool:
+    return (await owner.files.download(file_id)).status_code == 200
 
 
 async def _device(owner: Actor) -> str:
@@ -51,6 +66,7 @@ async def test_another_user_cannot_reach_a_record(
     # A new `{param}` with no entry here fails the test, so a new resource ships with this check.
     fixtures = {
         "taskId": Fixture(_task, _task_kept),
+        "fileId": Fixture(_file, _file_kept),
         "token": Fixture(_device, _device_kept(push_outbox)),
     }
     bob = await accounts.sign_up(BOB)

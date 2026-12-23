@@ -121,6 +121,22 @@ class TasksApi(BaseApi):
         return await self._delete(f"/tasks/{task_id}")
 
 
+class FilesApi(BaseApi):
+    async def create(self, **fields: Any) -> Response:
+        return await self._post(
+            "/files", {"name": "notes.txt", "contentType": "text/plain", "size": 5, **fields}
+        )
+
+    async def confirm(self, file_id: str) -> Response:
+        return await self._post(f"/files/{file_id}/confirm")
+
+    async def download(self, file_id: str) -> Response:
+        return await self._get(f"/files/{file_id}/download")
+
+    async def delete(self, file_id: str) -> Response:
+        return await self._delete(f"/files/{file_id}")
+
+
 class NotificationsApi(BaseApi):
     async def register_device(
         self, token: str, *, platform: str = "ios", language: str = "en"

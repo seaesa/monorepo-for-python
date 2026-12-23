@@ -11,6 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/features/auth/index.ts",
+    "./files": "./src/features/files/index.ts",
     "./lib/*": "./src/lib/*.ts",
     "./notifications": "./src/features/notifications/index.ts",
     "./preferences": "./src/features/preferences/index.ts",

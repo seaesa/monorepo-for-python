@@ -54,6 +54,7 @@ export const zErrorCode = z.enum([
     'validation_error',
     'rate_limited',
     'app_update_required',
+    'file_not_uploaded',
     'http_error',
     'internal_error'
 ]);
@@ -89,6 +90,58 @@ export const zErrorResponse = z.object({
     message: z.string(),
     details: z.array(zFieldError).nullish(),
     requestId: z.string().nullish()
+});
+
+/**
+ * FileDownload
+ */
+export const zFileDownload = z.object({
+    url: z.string()
+});
+
+/**
+ * FileType
+ *
+ * What a client may upload. HTML, SVG and scripts could run in a browser, so they stay out.
+ */
+export const zFileType = z.enum([
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'text/plain',
+    'text/csv'
+]);
+
+/**
+ * FileCreate
+ */
+export const zFileCreate = z.object({
+    name: z.string().min(1).max(255),
+    contentType: zFileType,
+    size: z.int().gte(1).lte(52428800)
+});
+
+/**
+ * FileRead
+ */
+export const zFileRead = z.object({
+    id: z.uuid(),
+    name: z.string(),
+    contentType: zFileType,
+    size: z.int(),
+    createdAt: z.iso.datetime()
+});
+
+/**
+ * FileUpload
+ *
+ * PUT the bytes to `upload_url` with exactly these `headers`, then confirm the file.
+ */
+export const zFileUpload = z.object({
+    id: z.uuid(),
+    uploadUrl: z.string(),
+    headers: z.record(z.string(), z.string())
 });
 
 /**
@@ -486,3 +539,37 @@ export const zUpdateTaskPath = z.object({
  * Successful Response
  */
 export const zUpdateTaskResponse = zTaskRead;
+
+export const zCreateFileBody = zFileCreate;
+
+/**
+ * Successful Response
+ */
+export const zCreateFileResponse = zFileUpload;
+
+export const zConfirmFilePath = z.object({
+    fileId: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zConfirmFileResponse = zFileRead;
+
+export const zGetFileDownloadPath = z.object({
+    fileId: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetFileDownloadResponse = zFileDownload;
+
+export const zDeleteFilePath = z.object({
+    fileId: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zDeleteFileResponse = z.void();

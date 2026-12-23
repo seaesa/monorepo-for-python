@@ -105,6 +105,7 @@ def test_every_suppression_says_why() -> None:
 # reviewed. Edges point one way only: a module that needs to talk back takes a callback or a job.
 MODULE_DEPS: dict[str, set[str]] = {
     "auth": {"notifications", "users"},
+    "files": set(),
     "health": set(),
     "notifications": set(),
     "tasks": set(),

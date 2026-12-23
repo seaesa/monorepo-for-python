@@ -15,7 +15,7 @@
     "format:check": "oxfmt --check && pnpm --filter api format:check",
     "generate": "pnpm theme && pnpm codegen",
     "infra:down": "docker compose down",
-    "infra:up": "docker compose up -d postgres redis mailpit",
+    "infra:up": "docker compose up -d postgres redis rustfs mailpit",
     "lint": "pnpm --filter mobile run typegen && oxlint && pnpm --filter api lint",
     "lint:sh": "git ls-files -z '*.sh' | xargs -0 mise x -- shellcheck",
     "lint:docker": "git ls-files -z '*Dockerfile' | xargs -0 mise x -- hadolint",

@@ -14,7 +14,7 @@ Three containers and two managed services:
         └─────┬──────┘        └──────────────┘
               │ enqueue
         ┌─────▼──────┐
-        │  worker    │  taskiq (email, push, future background jobs)
+        │  worker    │  taskiq (email, push, unused files)
         └────────────┘
 ```
 
@@ -26,7 +26,7 @@ JWT_SECRET=$(openssl rand -hex 32) \
 ```
 
 It migrates the database before the API starts, waits for Postgres and Redis health, and sends
-email through Mailpit (`http://localhost:8025`).
+email through Mailpit (`http://localhost:8029`).
 
 ## Environment
 
@@ -36,24 +36,26 @@ are no fallbacks in code. Development values are committed (`apps/*/.env.develop
 
 Backend (`apps/api/src/app/core/config.py`):
 
-| Variable                     | Required in production | Notes                                                             |
-| ---------------------------- | ---------------------- | ----------------------------------------------------------------- |
-| `ENVIRONMENT`                | yes                    | `production` turns off `/docs` and enables the strict checks      |
-| `JWT_SECRET`                 | yes                    | ≥ 32 chars; the development placeholder is rejected               |
-| `DATABASE_URL`               | yes                    | `postgresql+asyncpg://…`                                          |
-| `REDIS_URL`                  | yes                    | cache, rate limits, socket fan-out                                |
-| `TASK_BROKER_URL`            | yes                    | usually a different Redis database (Redis streams)                |
-| `CORS_ORIGINS`               | yes                    | comma separated; empty is rejected in production                  |
-| `FRONTEND_URL`               | yes                    | base URL for links inside emails                                  |
-| `EMAIL_BACKEND`              | yes                    | `smtp` in production (`console` is rejected)                      |
-| `SMTP_HOST` / `SMTP_PORT`    | with smtp              | `SMTP_USERNAME` / `SMTP_PASSWORD` / `SMTP_START_TLS` as needed    |
-| `REQUIRE_EMAIL_VERIFICATION` | no                     | default `true`; business endpoints 403 until verified             |
-| `METRICS_ENABLED`            | no                     | default `false`; see below                                        |
-| `SENTRY_DSN`                 | no                     | empty disables error reporting entirely                           |
-| `RATE_LIMIT_*`               | no                     | attempts per window for login/register/email                      |
-| `PUSH_BACKEND`               | yes (for push)         | `expo` in production; `console` logs, `outbox` is for tests       |
-| `EXPO_ACCESS_TOKEN`          | no                     | only if "enhanced push security" is on in the Expo project        |
-| `MIN_APP_VERSION`            | no                     | older mobile builds get `426 app_update_required` (forced update) |
+| Variable                     | Required in production | Notes                                                                                                    |
+| ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `ENVIRONMENT`                | yes                    | `production` turns off `/docs` and enables the strict checks                                             |
+| `JWT_SECRET`                 | yes                    | ≥ 32 chars; the development placeholder is rejected                                                      |
+| `DATABASE_URL`               | yes                    | `postgresql+asyncpg://…`                                                                                 |
+| `REDIS_URL`                  | yes                    | cache, rate limits, socket fan-out                                                                       |
+| `TASK_BROKER_URL`            | yes                    | usually a different Redis database (Redis streams)                                                       |
+| `STORAGE_ENDPOINT_URL`       | yes                    | S3-compatible store; also `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_BUCKET`, `STORAGE_REGION` |
+| `STORAGE_PUBLIC_URL`         | no                     | address browsers reach the store at, when it differs                                                     |
+| `CORS_ORIGINS`               | yes                    | comma separated; empty is rejected in production                                                         |
+| `FRONTEND_URL`               | yes                    | base URL for links inside emails                                                                         |
+| `EMAIL_BACKEND`              | yes                    | `smtp` in production (`console` is rejected)                                                             |
+| `SMTP_HOST` / `SMTP_PORT`    | with smtp              | `SMTP_USERNAME` / `SMTP_PASSWORD` / `SMTP_START_TLS` as needed                                           |
+| `REQUIRE_EMAIL_VERIFICATION` | no                     | default `true`; business endpoints 403 until verified                                                    |
+| `METRICS_ENABLED`            | no                     | default `false`; see below                                                                               |
+| `SENTRY_DSN`                 | no                     | empty disables error reporting entirely                                                                  |
+| `RATE_LIMIT_*`               | no                     | attempts per window for login/register/email                                                             |
+| `PUSH_BACKEND`               | yes (for push)         | `expo` in production; `console` logs, `outbox` is for tests                                              |
+| `EXPO_ACCESS_TOKEN`          | no                     | only if "enhanced push security" is on in the Expo project                                               |
+| `MIN_APP_VERSION`            | no                     | older mobile builds get `426 app_update_required` (forced update)                                        |
 
 Frontend:
 
@@ -88,6 +90,14 @@ They are idempotent; the compose file runs `alembic upgrade head` in the API con
 `{"status": "ok", "database": "ok", "redis": "ok"}`. Point both the container healthcheck and the
 load balancer probe at it; a failing dependency turns it red, so the instance leaves rotation.
 
+## File storage
+
+Clients upload to and download from the bucket directly, so it must be reachable from browsers over
+HTTPS. The API creates the bucket when it is missing and sets its CORS rules from `CORS_ORIGINS`: its
+key needs `s3:CreateBucket` and `s3:PutBucketCORS` besides reading, writing and deleting objects. Keep
+the bucket private; every link is signed and short-lived. The store is not part of the health check,
+since only file requests need it.
+
 ## Metrics and error reporting
 
 - Prometheus scrapes `GET /metrics` on the API port. It is unauthenticated and exposes route
@@ -106,6 +116,7 @@ load balancer probe at it; a failing dependency turns it red, so the instance le
   `DATABASE_MAX_OVERFLOW` (10) connections. Keep
   `replicas × (pool_size + max_overflow)` below the Postgres `max_connections` budget.
 - **Worker:** scale replicas, not concurrency, for isolation; the queue is Redis-backed.
+- **Scheduler:** exactly one replica; each one would queue every periodic job again.
 - **Redis:** one instance is enough for cache, rate limits and pub/sub; use a managed instance
   with persistence if you rely on refresh-token families (they are the session store).
 

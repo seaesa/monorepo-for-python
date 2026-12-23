@@ -28,12 +28,12 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: app
-        ports: ['5432:5432']
+        ports: ['5436:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
       redis:
         image: redis:8-alpine
-        ports: ['6379:6379']
+        ports: ['6383:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
     steps:

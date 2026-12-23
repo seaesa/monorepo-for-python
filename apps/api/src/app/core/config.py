@@ -2,7 +2,7 @@ import os
 from functools import lru_cache
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator, model_validator
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Environment = Literal["development", "test", "staging", "production"]
@@ -96,6 +96,15 @@ class Settings(BaseSettings):
     push_backend: Literal["console", "expo", "outbox"] = "console"
     # Only needed when "enhanced push security" is on in the Expo project.
     expo_access_token: str | None = None
+
+    # S3-compatible bucket for uploaded files; RustFS (docker-compose.yml) in development and tests.
+    storage_endpoint_url: str
+    # Address clients reach the bucket at, when it differs from the API's (containers).
+    storage_public_url: str | None = None
+    storage_access_key: str
+    storage_secret_key: SecretStr
+    storage_bucket: str
+    storage_region: str = "us-east-1"
 
     @field_validator("cors_origins", mode="before")
     @classmethod
