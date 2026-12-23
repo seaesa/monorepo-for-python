@@ -10,6 +10,7 @@
     }
   ],
   "ignorePaths": [
+    "apps/web/src/components/ui/**",
     "**/uv.lock",
     "packages/api-client/openapi.json",
     "packages/i18n/src/locales/vi.ts",

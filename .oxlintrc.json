@@ -13,7 +13,6 @@
     "**/*.d.ts",
     "apps/api/**",
     "apps/*/src/components/ui/**",
-    "apps/web/src/components/reui/**",
     "apps/mobile/android/**",
     "apps/mobile/ios/**"
   ],

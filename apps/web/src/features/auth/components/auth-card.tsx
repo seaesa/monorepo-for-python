@@ -2,9 +2,9 @@
 
 import { useTranslation } from '@repo/i18n';
 
-import { Login08 } from '@/components/blocks/login-08';
 import { Text } from '@/components/design-system/text';
 import { TextLink } from '@/components/design-system/text-link';
+import { FormCard } from '@/components/form/form-card';
 import { routes } from '@/lib/routes';
 
 import { LoginForm } from './login-form';
@@ -15,7 +15,7 @@ export function AuthCard({ variant }: { variant: 'login' | 'register' }) {
   const { t } = useTranslation();
   const isLogin = variant === 'login';
   return (
-    <Login08
+    <FormCard
       title={t(`auth.${variant}.title`)}
       description={t(`auth.${variant}.description`)}
       footer={
@@ -33,6 +33,6 @@ export function AuthCard({ variant }: { variant: 'login' | 'register' }) {
       }
     >
       {isLogin ? <LoginForm /> : <RegisterForm />}
-    </Login08>
+    </FormCard>
   );
 }

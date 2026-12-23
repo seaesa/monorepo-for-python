@@ -20,7 +20,6 @@
     "**/gen/**",
     "**/generated/**",
     "**/components/ui/**",
-    "**/components/reui/**",
     "**/locales/**",
     "**/*.test.ts",
     "**/migrations/**"

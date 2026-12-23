@@ -206,13 +206,13 @@ component is added with the shadcn CLI. Layout tags (`div`, `main`, `section`, `
 classes only (`repo/feature-markup`); text is `<Text>`, never `p`/`h1`…`h6` (`docs/conventions.md`). Enforced by `react/forbid-elements`. Mobile follows the same rule with React
 Native Reusables (`no-restricted-imports` on the `react-native` controls).
 
-Every web component has one source, the first that has it: [ReUI](https://reui.io) (`pnpm --filter
-web ui:add @reui/<name>` → `components/reui`), then shadcn for what ReUI does not ship (`ui:add
-<name>` → `components/ui`), then our own part in `components/design-system`. Both generated folders
-are locked (`pnpm lint:ui`, which also refuses a component present in both); wrap them, never edit
-them. A whole section starts from a [blocks.so](https://blocks.so) block (`ui:add
-@blocks-so/<name>` → `components/blocks`, ours to edit). Details: `docs/conventions.md`.
-Lists and tables use our data table kit (`apps/web/AGENTS.md`), not ReUI's data grid.
+Every web component has one source, the first that has it: [ReUI](https://reui.io), then shadcn for
+what ReUI does not ship, then our own part in `components/design-system`. `pnpm --filter web ui:add
+<name>` picks between the first two and puts both in `components/ui`. That folder is locked
+(`pnpm lint:ui`); wrap its parts, never edit them. Before building a screen or section by hand, read a reference: ReUI's free examples,
+[blocks.so](https://blocks.so), shadcn's blocks. They are never installed (`ui:add` refuses them);
+build the idea from our own parts. Lists and tables use `DataTable`, our wrapper of ReUI's data
+grid. Details: `docs/conventions.md`.
 
 ### Agent MCP servers and skills
 

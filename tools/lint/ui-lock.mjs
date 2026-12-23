@@ -2,39 +2,33 @@
 //   node tools/lint/ui-lock.mjs              verify every ui folder matches its lock file
 //   node tools/lint/ui-lock.mjs exec <cmd>   run a generator (`pnpm ui:add`), keep existing files, re-lock
 // On web one component has one source: ReUI when it ships the name, shadcn otherwise. `ui:add badge`
-// therefore adds @reui/badge, and a shadcn copy that a block brings along is swapped for ReUI's.
+// therefore adds @reui/badge, and a shadcn copy that another item brings along is swapped for ReUI's.
+// Both land in `components/ui`, so the app imports every component from one place. The CLI writes
+// ReUI items to `components/reui`; `adoptReui` moves them, and their first line says they are ReUI's.
 // The folders are excluded from oxfmt and oxlint, so the lock holds the generator's exact output.
 // A customized variant belongs in a sibling folder (`components/<purpose>/`) that wraps the primitive.
 // Third-party registries (@reui) are not written for this repo's strict flags
-// (`noUncheckedIndexedAccess`), so their output is stamped with VENDOR_HEADER before locking:
+// (`noUncheckedIndexedAccess`), so their output is stamped with REUI_HEADER before locking:
 // like `skipLibCheck` for node_modules, errors inside the file are not ours to fix, while the
 // types it exports are still checked wherever the app uses them.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const WEB = 'apps/web/src';
-const SHADCN_DIR = `${WEB}/components/ui`;
-const REUI_DIR = `${WEB}/components/reui`;
+const UI_DIR = `${WEB}/components/ui`;
+/** Where the CLI writes ReUI items; exists only while `ui:add` runs. */
+const REUI_INBOX = `${WEB}/components/reui`;
 const GLOBALS_CSS = join(root, WEB, 'styles/globals.css');
-const uiDirs = [SHADCN_DIR, REUI_DIR, 'apps/mobile/src/components/ui'];
-const vendorDirs = new Set([REUI_DIR]);
-const reuiNames = new Set(
-  JSON.parse(readFileSync(join(root, 'tools/lint/ui-registry.json'), 'utf8'))['@reui'],
-);
-const VENDOR_HEADER =
-  '// @ts-nocheck -- vendored registry output, kept as generated; wrap it in components/design-system/ to change it.\n';
+const uiDirs = [UI_DIR, 'apps/mobile/src/components/ui'];
+const registries = JSON.parse(readFileSync(join(root, 'tools/lint/ui-registry.json'), 'utf8'));
+const reuiNames = new Set(registries['@reui']);
+const names = new Set(Object.values(registries).flat());
+const REUI_HEADER =
+  '// @ts-nocheck -- from ReUI, kept as generated; wrap it in components/design-system/ to change it.\n';
 const lockPath = (dir) => join(root, `${dir}.lock.json`);
 
 function filesIn(dir) {
@@ -45,11 +39,19 @@ function filesIn(dir) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-function stampVendored() {
-  for (const file of [...vendorDirs].flatMap(filesIn).filter((name) => /\.tsx?$/u.test(name))) {
-    const source = readFileSync(file, 'utf8');
-    if (!source.startsWith(VENDOR_HEADER)) writeFileSync(file, VENDOR_HEADER + source);
+const isFromReui = (file) => readFileSync(file, 'utf8').startsWith(REUI_HEADER);
+
+/** Moves what the CLI wrote for ReUI into `components/ui`. A ReUI file already there is kept. */
+function adoptReui() {
+  const inbox = join(root, REUI_INBOX);
+  for (const file of filesIn(REUI_INBOX)) {
+    const target = join(root, UI_DIR, relative(inbox, file));
+    if (existsSync(target) && isFromReui(target)) continue;
+    const source = readFileSync(file, 'utf8').replaceAll('@/components/reui/', '@/components/ui/');
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, REUI_HEADER + source);
   }
+  rmSync(inbox, { recursive: true, force: true });
 }
 
 function hashTree(dir) {
@@ -64,19 +66,18 @@ function hashTree(dir) {
 function diff(dir) {
   const locked = existsSync(lockPath(dir)) ? JSON.parse(readFileSync(lockPath(dir), 'utf8')) : {};
   const actual = hashTree(dir);
-  const names = new Set([...Object.keys(locked), ...Object.keys(actual)]);
-  return [...names].filter((name) => locked[name] !== actual[name]).map((name) => `${dir}/${name}`);
+  const files = new Set([...Object.keys(locked), ...Object.keys(actual)]);
+  return [...files].filter((name) => locked[name] !== actual[name]).map((name) => `${dir}/${name}`);
 }
 
 function write() {
-  stampVendored();
   for (const dir of uiDirs.filter((name) => existsSync(join(root, name))))
     writeFileSync(lockPath(dir), `${JSON.stringify(hashTree(dir), null, 2)}\n`);
 }
 
 // `@ts-nocheck` also hides "cannot find module", so a half-finished install would pass typecheck.
 function missingImports() {
-  const vendored = [...vendorDirs].flatMap(filesIn);
+  const vendored = filesIn(UI_DIR).filter(isFromReui);
   return vendored.flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(/from ['"]@\/(components\/[\w/-]+)['"]/gu)]
       .map(([, target]) => `apps/web/src/${target}.tsx`)
@@ -85,9 +86,11 @@ function missingImports() {
   );
 }
 
-/** shadcn files in `components/ui` whose component ReUI ships too. */
+/** shadcn's copies of components that ReUI ships too. */
 const shadowed = () =>
-  filesIn(SHADCN_DIR).filter((file) => reuiNames.has(basename(file).replace(/\.tsx?$/u, '')));
+  filesIn(UI_DIR).filter(
+    (file) => reuiNames.has(basename(file).replace(/\.tsx?$/u, '')) && !isFromReui(file),
+  );
 
 function run(command) {
   // `yes n` answers No to every "file exists, overwrite?" prompt (a fixed input is read whole at
@@ -97,43 +100,33 @@ function run(command) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-const isBlock = (item) => /^@(?:blocks-so|reui)\//u.test(item);
-
-/** Blocks are ours to edit and live in `blocks/`; registries install them elsewhere. */
-function moveBlocks(items) {
-  const names = items.filter(isBlock).map((item) => basename(item));
-  for (const name of names.filter((item) => !reuiNames.has(item))) {
-    // blocks.so writes `components/<name>.tsx`, a free ReUI pattern `components/examples/<name>.tsx`.
-    const from = ['', 'examples/']
-      .map((folder) => join(root, WEB, 'components', `${folder}${name}.tsx`))
-      .find((file) => existsSync(file));
-    const to = join(root, WEB, 'components/blocks', `${name}.tsx`);
-    if (!from) continue;
-    if (existsSync(to)) {
-      rmSync(from);
-      console.warn(`Kept components/blocks/${name}.tsx: it was already added and is ours to edit.`);
-      continue;
-    }
-    mkdirSync(dirname(to), { recursive: true });
-    renameSync(from, to);
-    console.log(`Block ready to adapt: ${relative(root, to)}`);
-  }
+/** Only components are installed. Blocks, examples and templates (blocks.so, ReUI's `c-*`, shadcn's
+ * `login-01`) are read for ideas: their markup, names and icons do not follow this repo's rules. */
+function refuseBlocks(items) {
+  const refused = items.filter((item) => {
+    const [, registry, name] = /^(?:(@[\w-]+)\/)?(.+)$/u.exec(item) ?? [];
+    return !(registry ? registries[registry]?.includes(name) : names.has(name));
+  });
+  if (refused.length === 0) return;
+  console.error(`Not a ReUI or shadcn component, so not installed: ${refused.join(', ')}`);
+  console.error(
+    'A block, example or template is a reference. Read it, then build it from our parts:',
+  );
+  console.error(`  pnpm --filter web exec shadcn view ${refused.join(' ')}`);
+  console.error('A component released lately? Refresh the list with `pnpm ui:registry`.');
+  process.exit(1);
 }
 
-/** Replaces each shadcn copy of a ReUI component, in the files that import it as well. */
+/** Replaces each shadcn copy of a ReUI component, also one that another item brought along. */
 function preferReui(add) {
-  const names = shadowed().map((file) => basename(file).replace(/\.tsx?$/u, ''));
-  if (names.length === 0) return;
-  for (const file of shadowed()) rmSync(file);
-  const missing = names.filter((name) => !existsSync(join(root, REUI_DIR, `${name}.tsx`)));
-  if (missing.length > 0) run([...add, ...missing.map((name) => `@reui/${name}`)]);
-  const imports = new RegExp(`@/components/ui/(${names.join('|')})(?=['"])`, 'gu');
-  for (const file of filesIn(WEB).filter((name) => /\.tsx?$/u.test(name))) {
-    const source = readFileSync(file, 'utf8');
-    const next = source.replaceAll(imports, '@/components/reui/$1');
-    if (next !== source) writeFileSync(file, next);
-  }
-  console.log(`From ReUI instead of shadcn: ${names.join(', ')}`);
+  adoptReui();
+  const copies = shadowed();
+  if (copies.length === 0) return;
+  const swapped = copies.map((file) => basename(file).replace(/\.tsx?$/u, ''));
+  for (const file of copies) rmSync(file);
+  run([...add, ...swapped.map((name) => `@reui/${name}`)]);
+  adoptReui();
+  console.log(`From ReUI instead of shadcn: ${swapped.join(', ')}`);
 }
 
 /** Colours live in packages/theme for web and mobile, so what the CLI writes to globals.css goes. */
@@ -187,10 +180,10 @@ if (mode === 'exec') {
   if (isWeb) {
     // `shadcn add` is the generator, the rest are items and flags.
     const add = command.slice(0, 2);
+    refuseBlocks(command.slice(2).filter((item) => !item.startsWith('-')));
     const items = command.slice(2).map((item) => (reuiNames.has(item) ? `@reui/${item}` : item));
     const css = readFileSync(GLOBALS_CSS, 'utf8');
     run([...add, ...items]);
-    moveBlocks(items);
     preferReui(add);
     restoreCss(css);
   } else {

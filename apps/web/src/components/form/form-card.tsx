@@ -4,7 +4,7 @@ import { Text } from '@/components/design-system/text';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { SITE_NAME } from '@/lib/site';
 
-interface Login08Props {
+interface FormCardProps {
   title: string;
   description: string;
   children: ReactNode;
@@ -13,8 +13,8 @@ interface Login08Props {
 }
 
 /** The card every signed-out screen sits in: brand mark, centered title, the form, then the way
- * to a sibling screen. Adapted from @blocks-so/login-08. */
-export function Login08({ title, description, children, footer }: Login08Props) {
+ * to a sibling screen. */
+export function FormCard({ title, description, children, footer }: FormCardProps) {
   return (
     <Card className={footer ? 'pb-0' : undefined}>
       <CardHeader className="my-2 justify-items-center gap-1 text-center">

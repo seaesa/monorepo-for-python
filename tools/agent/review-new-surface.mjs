@@ -11,8 +11,7 @@ import path from 'node:path';
 
 const OPENAPI = 'packages/api-client/openapi.json';
 const SOURCE_FILE = /^(apps|packages)\/[\w-]+\/src\/.*\.(tsx?|py)$/;
-const IGNORED_FILE =
-  /\.(test|spec)\.tsx?$|\/__tests__\/|\/(gen|generated)\/|\/components\/(ui|reui)\//;
+const IGNORED_FILE = /\.(test|spec)\.tsx?$|\/__tests__\/|\/(gen|generated)\/|\/components\/ui\//;
 const EXPORT_LINE = /^\+export (const|function|type|interface|class) (\w+)/;
 const CONSTANT_LINE = /^\+(export )?const ([A-Z][A-Z0-9_]+) =/;
 const ROUTE_PATH_LINE = /^\+.*\bpath: ['"`]([^'"`]+)['"`]/;

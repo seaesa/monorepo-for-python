@@ -151,20 +151,8 @@
       "why": "ui lock"
     },
     {
-      "files": "apps/web/src/components/ui/*.tsx",
-      "why": "shadcn output (pnpm ui:add), only what ReUI does not ship"
-    },
-    {
-      "files": "apps/web/src/components/reui.lock.json",
-      "why": "ui lock"
-    },
-    {
-      "files": "apps/web/src/components/reui/**/*.tsx",
-      "why": "@reui output (pnpm ui:add @reui/<name>); multi-file items keep their folder"
-    },
-    {
-      "files": "apps/web/src/components/blocks/**/*.tsx",
-      "why": "blocks from @blocks-so (pnpm ui:add @blocks-so/<name>), adapted: props in, sample data out"
+      "files": "apps/web/src/components/ui/**/*.tsx",
+      "why": "ReUI and shadcn components (pnpm ui:add); a multi-file one keeps its folder"
     },
     {
       "files": "apps/web/src/components/form/*.tsx",
@@ -352,7 +340,7 @@
       "files": "{apps,packages}/*/src/**/*.{ts,tsx}",
       "min": 4,
       "why": "files sharing a first word are one area; give the area its folder",
-      "except": ["apps/*/src/components/{ui,reui,blocks}/**"]
+      "except": ["apps/*/src/components/ui/**"]
     }
   ],
   "forbid": [
@@ -363,7 +351,6 @@
     },
     {
       "files": "{apps,packages}/*/src/**/*-{a,b,c,1,2,3,parts,misc}.{ts,tsx}",
-      "except": ["apps/web/src/components/blocks/**"],
       "why": "a split file is named after its own content, not as a piece of another"
     },
     {

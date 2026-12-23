@@ -1,4 +1,4 @@
-// @ts-nocheck -- vendored registry output, kept as generated; wrap it in components/design-system/ to change it.
+// @ts-nocheck -- from ReUI, kept as generated; wrap it in components/design-system/ to change it.
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"

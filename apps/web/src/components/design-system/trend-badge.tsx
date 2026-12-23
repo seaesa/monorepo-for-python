@@ -1,7 +1,7 @@
 import { ArrowDownRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
-import { Badge } from '@/components/reui/badge';
+import { Badge } from '@/components/ui/badge';
 
 interface TrendBadgeProps {
   /** Percent against the earlier period. */

@@ -1,21 +1,14 @@
-import {
-  functionalUpdate,
-  useTable,
-  type RowData,
-  type SortingState,
-  type Updater,
-} from '@tanstack/react-table';
+import { functionalUpdate, useTable, type SortingState, type Updater } from '@tanstack/react-table';
+import { useMemo } from 'react';
 
 import { usePreferencesStore } from '@repo/core/preferences';
+import { useTranslation } from '@repo/i18n';
 
-import {
-  dataTableFeatures,
-  type DataColumn,
-  type DataTableInstance,
-  type ServerSort,
-} from '@/lib/data-table';
+import { DataTableHeader } from '@/components/design-system/data-table/data-table';
+import { dataGridFeatures } from '@/components/ui/data-grid/data-grid';
+import type { DataColumn, DataTableInstance, ServerSort } from '@/lib/data-table';
 
-interface DataTableOptions<TData extends RowData, TSort extends string> {
+interface DataTableOptions<TData extends object, TSort extends string> {
   /** Names the table where its column choices are remembered. */
   id: string;
   columns: DataColumn<TData>[];
@@ -28,8 +21,9 @@ interface DataTableOptions<TData extends RowData, TSort extends string> {
   sorting?: 'rows' | ServerSort<TSort>;
 }
 
-/** A table instance for `DataTable`: remembered column choices and client or server sorting. Screens declare columns and pass data; the table pieces do the rest. */
-export function useDataTable<TData extends RowData, TSort extends string = string>({
+/** A table instance for `DataTable`: translated headers, remembered column choices and client or
+ * server sorting. Every row in `data` shows: paging belongs to the list that loads it. */
+export function useDataTable<TData extends object, TSort extends string = string>({
   id,
   columns,
   data,
@@ -37,6 +31,7 @@ export function useDataTable<TData extends RowData, TSort extends string = strin
   hiddenColumns = [],
   sorting,
 }: DataTableOptions<TData, TSort>): DataTableInstance<TData> {
+  const { t } = useTranslation();
   const saved = usePreferencesStore((state) => state.columnVisibility[id]);
   const setColumnVisibility = usePreferencesStore((state) => state.setColumnVisibility);
   const serverSort = typeof sorting === 'object' ? sorting : undefined;
@@ -46,21 +41,25 @@ export function useDataTable<TData extends RowData, TSort extends string = strin
     ? Object.entries(serverSort.byColumn).find(([, value]) => value === serverSort.value)?.[0]
     : undefined;
   const serverSorting: SortingState = sortedColumn ? [{ id: sortedColumn, desc: false }] : [];
-  const sortable =
-    sorting === 'rows'
-      ? columns
-      : columns.map((column) => ({
-          ...column,
-          enableSorting: serverSort?.byColumn[column.id] !== undefined,
-        }));
+  const byColumn = serverSort?.byColumn;
+  const shown = useMemo(
+    () =>
+      columns.map((column) => ({
+        ...column,
+        header: DataTableHeader,
+        meta: { ...column.meta, headerTitle: t(column.label) },
+        ...(sorting !== 'rows' && { enableSorting: byColumn?.[column.id] !== undefined }),
+      })),
+    [columns, sorting, byColumn, t],
+  );
 
   return useTable({
-    features: dataTableFeatures,
-    columns: sortable,
+    features: dataGridFeatures,
+    columns: shown,
     data,
     getRowId,
-    // Whether rows open is up to `DataTable`'s `renderExpanded`.
     getRowCanExpand: () => true,
+    manualPagination: true,
     manualSorting: Boolean(serverSort),
     state: serverSort ? { columnVisibility, sorting: serverSorting } : { columnVisibility },
     onColumnVisibilityChange: (updater) =>
@@ -68,7 +67,9 @@ export function useDataTable<TData extends RowData, TSort extends string = strin
     ...(serverSort && {
       onSortingChange: (updater: Updater<SortingState>) => {
         const [next] = functionalUpdate(updater, serverSorting);
-        serverSort.onChange((next && serverSort.byColumn[next.id]) ?? serverSort.fallback);
+        // The server has one order per column, so the second click (descending) goes back.
+        const value = next && !next.desc ? serverSort.byColumn[next.id] : undefined;
+        serverSort.onChange(value ?? serverSort.fallback);
       },
     }),
   });

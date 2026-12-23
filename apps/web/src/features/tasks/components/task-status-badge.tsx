@@ -3,7 +3,7 @@
 import type { TaskStatus } from '@repo/api-client';
 import { useTranslation } from '@repo/i18n';
 
-import { Badge, type BadgeProps } from '@/components/reui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 
 const VARIANTS = {
   TODO: 'secondary',

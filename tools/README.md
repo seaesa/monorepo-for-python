@@ -69,7 +69,7 @@ the base.
 | `no-deep-relative-import` | no `../../`: an import two or more folders up goes through `@/` (app) or `#/` (package `imports`)                                               |
 | `feature-markup`          | plain elements in features and routes take layout classes only, read through cn, objects, arrays, `\|\|` and same-file constants (`components`) |
 | `registry-first`          | a feature file named like a shadcn/ReUI registry item is refused, a reminder only: it reads the name (`registry`)                               |
-| `design-system-part`      | a design-system part imports a `ui`/`reui` part, or is listed with a reason in `primitives` (`tools/lint/design-system-primitives.json`)        |
+| `design-system-part`      | a design-system part imports a `components/ui` part, or is listed with a reason in `primitives` (`tools/lint/design-system-primitives.json`)    |
 
 ## Guardrails for coding agents
 

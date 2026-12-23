@@ -13,6 +13,10 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/modifiers": "^9.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "^1.1.10",
     "@repo/api-client": "workspace:*",
@@ -23,6 +27,7 @@
     "@t3-oss/env-nextjs": "^0.13.11",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-table": "9.3.1",
+    "@tanstack/react-virtual": "^3.15.4",
     "axios": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "^0.5.2",
@@ -60,7 +65,6 @@
     "ignoreFiles": [
       "**/gen/**",
       "**/components/ui/**",
-      "**/components/reui/**",
       "**/*.d.ts",
       ".next/**",
       ".expo/**"

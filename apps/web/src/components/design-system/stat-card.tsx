@@ -2,8 +2,8 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { cva } from 'class-variance-authority';
 import type { ReactNode } from 'react';
 
-import { IconTile } from '@/components/reui/icon-tile';
 import { Card, CardAction, CardContent, CardHeader } from '@/components/ui/card';
+import { IconTile } from '@/components/ui/icon-tile';
 import type { Tone } from '@/lib/tone';
 import { cn } from '@/lib/utils';
 

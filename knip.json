@@ -7,8 +7,7 @@
       "entry": ["tools/agent/*.mjs"]
     },
     "apps/web": {
-      "entry": ["src/app/**/*.{ts,tsx}", "e2e/*.e2e-spec.ts"],
-      "ignore": ["src/components/{ui,reui}/**"]
+      "entry": ["src/app/**/*.{ts,tsx}", "e2e/*.e2e-spec.ts", "src/components/ui/**/*.tsx"]
     },
     "apps/mobile": {
       "ignore": ["src/components/ui/**"]

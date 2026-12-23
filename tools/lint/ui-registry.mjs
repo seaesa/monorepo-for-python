@@ -18,7 +18,7 @@ for (const registry of registries) {
     { cwd: WEB, encoding: 'utf8' },
   );
   const names = JSON.parse(out).items.map((item) => item.name);
-  // @blocks-so ships whole blocks only, no component to list.
+  // @blocks-so ships whole blocks only: registered to read (`shadcn view`), never installed.
   if (names.length > 0) list[registry] = names.toSorted();
 }
 writeFileSync(OUT, `${JSON.stringify(list, null, 2)}\n`);

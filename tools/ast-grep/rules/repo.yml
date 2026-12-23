@@ -185,7 +185,7 @@ files:
   - apps/web/src/**/*.tsx
 ignores:
   - '**/*.{spec,test}.{ts,tsx}'
-  - apps/web/src/components/{ui,reui}/**
+  - apps/web/src/components/ui/**
 rule:
   pattern: useSearchParams()
 ---
@@ -219,7 +219,6 @@ ignores:
   - packages/*/src/date/**
   - packages/*/src/**/format/**
   - apps/*/src/components/ui/**
-  - apps/*/src/components/reui/**
   - '**/*.spec.ts'
   - '**/*.test.ts'
 constraints:

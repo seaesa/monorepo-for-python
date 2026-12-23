@@ -65,7 +65,6 @@
     "apps/mobile/src/uniwind-types.d.ts",
     "apps/web/next-env.d.ts",
     "apps/web/src/components/ui/**",
-    "apps/web/src/components/reui/**",
     "packages/api-client/src/gen/**",
     "pnpm-lock.yaml"
   ]

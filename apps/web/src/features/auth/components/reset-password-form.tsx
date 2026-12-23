@@ -3,7 +3,7 @@
 import { useResetPasswordForm } from '@repo/core/auth';
 import { useTranslation } from '@repo/i18n';
 
-import { Login08 } from '@/components/blocks/login-08';
+import { FormCard } from '@/components/form/form-card';
 import { FormNotice } from '@/components/form/form-notice';
 import { FormRootError } from '@/components/form/form-root-error';
 import { PasswordField } from '@/components/form/password-field';
@@ -40,7 +40,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <Login08 title={t('auth.reset.title')} description={t('auth.reset.description')}>
+    <FormCard title={t('auth.reset.title')} description={t('auth.reset.description')}>
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           <FormRootError errors={form.formState.errors} />
@@ -62,6 +62,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
           </Button>
         </FieldGroup>
       </form>
-    </Login08>
+    </FormCard>
   );
 }

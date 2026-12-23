@@ -2,8 +2,8 @@
 import { useForgotPasswordForm } from '@repo/core/auth';
 import { useTranslation } from '@repo/i18n';
 
-import { Login08 } from '@/components/blocks/login-08';
 import { TextLink } from '@/components/design-system/text-link';
+import { FormCard } from '@/components/form/form-card';
 import { FormInput } from '@/components/form/form-input';
 import { FormNotice } from '@/components/form/form-notice';
 import { FormRootError } from '@/components/form/form-root-error';
@@ -29,7 +29,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Login08
+    <FormCard
       title={t('auth.forgot.title')}
       description={t('auth.forgot.description')}
       footer={
@@ -54,6 +54,6 @@ export function ForgotPasswordForm() {
           </Button>
         </FieldGroup>
       </form>
-    </Login08>
+    </FormCard>
   );
 }

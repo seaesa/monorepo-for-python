@@ -876,8 +876,8 @@ const utilityOf = (token) => token.slice(token.lastIndexOf(':') + 1).replace(/^[
  * imported from option `layoutOnlyFrom`, default `@/components/design-system/`) a
  * class may only lay it out (LAYOUT_CLASS, whose value may be a named `(--custom)` property, and a
  * grid template, which has no scale, may be written out `grid-cols-[…]`); a
- * colour, border, radius, shadow, type size or an arbitrary `[…]` value is a look, and a look lives in `components/reui`, `components/ui` (shadcn),
- * a block in `components/blocks` or a named variant in `components/design-system`. `style` may only set CSS custom properties.
+ * colour, border, radius, shadow, type size or an arbitrary `[…]` value is a look, and a look lives in `components/ui` (ReUI, shadcn),
+ * a named variant in `components/design-system`. `style` may only set CSS custom properties.
  */
 const featureMarkup = {
   meta: {
@@ -909,7 +909,7 @@ const featureMarkup = {
       if (looks.length === 0) return;
       context.report({
         node,
-        message: `"${looks.join(' ')}" is a look, not layout. Use a part from components/reui or components/ui (search the registries first: \`pnpm --filter web exec shadcn search @reui @blocks-so @shadcn -q <name>\`), a block in components/blocks, or a named variant in components/design-system (Text for type). A plain element or a design-system part only takes layout classes here.`,
+        message: `"${looks.join(' ')}" is a look, not layout. Use a part from components/ui (search first: \`pnpm --filter web exec shadcn search @reui @shadcn -q <name>\`), or a named variant in components/design-system (Text for type). A plain element or a design-system part only takes layout classes here.`,
       });
     };
     // Class strings a file names once (`const box = '…'`), read where they are used.
@@ -1055,7 +1055,7 @@ function readRegistry(file) {
 
 /**
  * A design-system part is a named variant of a shadcn or ReUI part, so it imports one from
- * `components/ui` or `components/reui`. A part with nothing to build on (typography, a status dot)
+ * `components/ui`. A part with nothing to build on (typography, a status dot)
  * is listed with its reason in option `primitives`, a JSON file `{ "<file stem>": "<why>" }`
  * (default `tools/lint/design-system-primitives.json`); a new entry there is a reviewed choice,
  * not a way round feature-markup.
@@ -1089,9 +1089,7 @@ const designSystemPart = {
     };
     return {
       ImportDeclaration(node) {
-        if (
-          /^@\/components\/(?:ui|reui)\/|^(?:\.\.\/)+(?:ui|reui)\//.test(String(node.source.value))
-        )
+        if (/^@\/components\/ui\/|^(?:\.\.\/)+ui\//.test(String(node.source.value)))
           isBuiltOnPart = true;
       },
       JSXAttribute(node) {
@@ -1107,7 +1105,7 @@ const designSystemPart = {
         if (isBuiltOnPart || !hasOwnLook) return;
         context.report({
           node,
-          message: `A design-system part builds on a part from components/ui or components/reui (add one with \`pnpm --filter web ui:add <name>\`). A part with nothing to build on goes in ${primitives} with its reason, for review.`,
+          message: `A design-system part builds on a part from components/ui (add one with \`pnpm --filter web ui:add <name>\`). A part with nothing to build on goes in ${primitives} with its reason, for review.`,
         });
       },
     };

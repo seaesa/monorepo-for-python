@@ -1,53 +1,20 @@
-import {
-  columnVisibilityFeature,
-  createExpandedRowModel,
-  createSortedRowModel,
-  rowExpandingFeature,
-  rowSortingFeature,
-  sortFn_alphanumeric,
-  sortFn_basic,
-  sortFn_datetime,
-  sortFn_text,
-  tableFeatures,
-  type ColumnDef,
-  type RowData,
-  type Table,
-} from '@tanstack/react-table';
+import type { ColumnDef, Table } from '@tanstack/react-table';
 
 import type { TranslationKey } from '@repo/i18n';
 
-/** Features every table has: sort, hide columns, expand a row. */
-export const dataTableFeatures = tableFeatures({
-  rowSortingFeature,
-  columnVisibilityFeature,
-  rowExpandingFeature,
-  sortedRowModel: createSortedRowModel(),
-  expandedRowModel: createExpandedRowModel(),
-  sortFns: {
-    alphanumeric: sortFn_alphanumeric,
-    basic: sortFn_basic,
-    datetime: sortFn_datetime,
-    text: sortFn_text,
-  },
-});
-
-export type DataTableFeatures = typeof dataTableFeatures;
+import type { DataGridFeatures } from '@/components/ui/data-grid/data-grid';
 
 // oxlint-disable-next-line no-explicit-any -- column values differ per column; TanStack types them per column
-type TableColumn<TData extends RowData> = ColumnDef<DataTableFeatures, TData, any>;
+type TableColumn<TData extends object> = ColumnDef<DataGridFeatures, TData, any>;
 
-/** A column with a stable id and the i18n key of its label; the table renders the header. */
-export type DataColumn<TData extends RowData> = TableColumn<TData> & {
+/** A column with a stable id and its label; `useDataTable` renders the header from it. `meta` takes
+ * ReUI's own options (`expandedContent`, `cellClassName`, `autoSize`…). */
+export type DataColumn<TData extends object> = TableColumn<TData> & {
   id: string;
   label: TranslationKey;
 };
 
-const hasLabel = (column: object): column is { label: TranslationKey } => 'label' in column;
-
-/** The i18n key a `DataColumn` was declared with. */
-export const columnLabel = (column: object) => (hasLabel(column) ? column.label : undefined);
-
-export type DataTableInstance<TData extends RowData> = Table<DataTableFeatures, TData>;
+export type DataTableInstance<TData extends object> = Table<DataGridFeatures, TData>;
 
 /** A list the server orders: one sort value at a time, chosen by clicking a column header. */
 export interface ServerSort<TSort extends string> {

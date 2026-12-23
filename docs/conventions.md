@@ -98,39 +98,42 @@ share `hooks.ts` until the file passes ~300 lines; then split by sub-domain (`ho
 
 ## UI markup
 
-Every web component has one source. Take the first that has it:
+Every web component lives in `components/ui` and has one source, the first that has it:
 
-1. **ReUI** (`ui:add @reui/<name>` → `components/reui`, locked): badge, alert, stepper, timeline…
-2. **shadcn** (`ui:add <name>` → `components/ui`, locked): what ReUI does not ship. ReUI builds on
-   shadcn and has no button, input, card or dialog of its own, so this folder stays the foundation;
-   `@/components/ui/…` is also the path ReUI files import.
+1. **ReUI**: badge, alert, data-grid, stepper, timeline… The first line of the file says so.
+2. **shadcn**: what ReUI does not ship. ReUI builds on shadcn and has no button, input, card or
+   dialog of its own, so most of the folder is shadcn's.
 3. **Our own part** in `components/design-system`, only when no registry has it.
 
-Before composing one yourself (a button with a spinner, a password field, a card with a footer), look at
-ReUI's free examples for that component, `https://reui.io/components/<name>.md`: ReUI's "Button" or
-"Card" page is a set of ways to use the shadcn one, not a second component. Take a small example's
-markup straight into the part or feature; install a larger one as a block (below).
+`pnpm --filter web ui:add <name>` picks the source. It installs components only, moves ReUI's into
+`components/ui`, and swaps the shadcn copy another item brings along. `pnpm lint:ui` fails on a
+shadcn copy of a component ReUI ships.
 
-`ui:add badge` adds ReUI's when both ship the name, and swaps the shadcn copy a block brings along;
-`pnpm lint:ui` fails when `components/ui` holds a name ReUI ships.
+Before building a screen, a section or a part by hand, read how others built it:
 
-A whole section (sign-in, figures, sidebar, form layout, upload) starts from a block, not a blank file:
-**blocks.so** first (`ui:add @blocks-so/<name>`, list at https://blocks.so), then a free ReUI
-pattern (`ui:add @reui/c-<name>-<n>`; other ReUI blocks need a paid licence), then a shadcn block.
-It lands in `components/blocks/<name>.tsx`, which is ours to edit: turn its sample text and data into
-props, its lucide or tabler icons into Hugeicons (then `pnpm --filter web remove` that icon package),
-`<p>`/`<h3>` into `<Text>`, the default export into a named one, raw colours into tokens. A block
-knows no API, translation or form: the feature passes those in. Lint and knip fail on a block left
-raw or unused.
+1. **ReUI's free examples** for the component, `https://reui.io/components/<name>.md`, then
+   `shadcn view @reui/c-<name>-<n>`. ReUI's "Button" or "Card" page is a set of ways to use the
+   shadcn one, not a second component.
+2. **blocks.so** for a whole section (sign-in, figures, upload, settings): https://blocks.so, then
+   `shadcn view @blocks-so/<name>`.
+3. **shadcn's blocks**: `shadcn view <name>` for `login-01`…`05`, `signup-01`…`05`,
+   `sidebar-01`…`16`, `dashboard-01`.
 
-Search before you build: `pnpm exec shadcn search @reui @blocks-so @shadcn -q <what>` in `apps/web` (or the
+ReUI's own blocks and templates are paid: look at the previews, there is no source to read.
+
+These are references and `ui:add` refuses them. Take the arrangement and the idea, then build it to
+fit the feature: parts from `components/ui`, a file named for its purpose
+(`form-card.tsx`, not `login-08.tsx`), `<Text>` for `<p>`/`<h3>`, Hugeicons, colour tokens,
+translations, our forms, and the loading, empty and error states a sample leaves out.
+
+Search for the component: `pnpm exec shadcn search @reui @shadcn -q <what>` in `apps/web` (or the
 `shadcn` MCP server). A feature file named like a registry item (`timeline.tsx`, `stepper.tsx`)
 fails `repo/registry-first`: add the item instead (`tools/lint/ui-registry.json` holds the names;
 `pnpm ui:registry` refreshes it after a registry upgrade). It reads only the file name, so it is a
 reminder to search, not a barrier: renaming the file is not the fix.
 
 A part in `components/design-system/` is a named variant of a ReUI or shadcn part and imports one
-from `components/reui` or `components/ui` (`repo/design-system-part`). A part with nothing to build
+from `components/ui` (`repo/design-system-part`). A part with nothing to build
 on (typography, a link, a page frame) is listed with its reason in
 `tools/lint/design-system-primitives.json`; that list is reviewed, so moving a look out of a screen
 into a new hand-built part is not a way round `feature-markup`.
