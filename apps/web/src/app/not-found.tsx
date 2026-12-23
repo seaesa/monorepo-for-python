@@ -21,7 +21,7 @@ export default async function NotFound() {
           <EmptyTitle>{t('notFound.title')}</EmptyTitle>
           <EmptyDescription>{t('notFound.description')}</EmptyDescription>
         </EmptyHeader>
-        <Link href={routes.todos()} className={buttonVariants({ variant: 'outline' })}>
+        <Link href={routes.overview()} className={buttonVariants({ variant: 'outline' })}>
           {t('notFound.home')}
         </Link>
       </Empty>

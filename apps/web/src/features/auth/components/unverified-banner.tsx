@@ -15,21 +15,23 @@ export function UnverifiedBanner() {
   if (!user || user.emailVerified) return null;
 
   return (
-    <Alert className="mb-6">
-      <AlertTitle>{t('auth.banner.title')}</AlertTitle>
-      <AlertDescription>
-        <div className="mb-3">
-          <Text size="sm">{t('auth.banner.description', { email: user.email })}</Text>
-        </div>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={resend.isPending}
-          onClick={() => resend.mutate({ body: { email: user.email } })}
-        >
-          {resend.isSuccess ? t('auth.banner.resent') : t('auth.banner.resend')}
-        </Button>
-      </AlertDescription>
-    </Alert>
+    <div className="p-4 md:px-6">
+      <Alert>
+        <AlertTitle>{t('auth.banner.title')}</AlertTitle>
+        <AlertDescription>
+          <div className="mb-3">
+            <Text size="sm">{t('auth.banner.description', { email: user.email })}</Text>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={resend.isPending}
+            onClick={() => resend.mutate({ body: { email: user.email } })}
+          >
+            {resend.isSuccess ? t('auth.banner.resent') : t('auth.banner.resend')}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    </div>
   );
 }

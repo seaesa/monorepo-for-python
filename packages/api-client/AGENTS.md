@@ -26,13 +26,13 @@ CI regenerates and fails if the committed output differs.
 
 | Import                   | Contents                                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `@repo/api-client`       | SDK functions (`listTodos`…), all types (`TodoRead`…), `client`, `configureApiClient`, error helpers |
-| `@repo/api-client/zod`   | Zod schemas (`zTodoCreate`, `zUserCreate`…) with backend constraints                                 |
+| `@repo/api-client`       | SDK functions (`listTasks`…), all types (`TaskRead`…), `client`, `configureApiClient`, error helpers |
+| `@repo/api-client/zod`   | Zod schemas (`zTaskCreate`, `zUserCreate`…) with backend constraints                                 |
 | `@repo/api-client/query` | React Query helpers: `<op>Options`, `<op>QueryKey`, `<op>InfiniteOptions`, `<op>Mutation`            |
 
 Responses are **not** validated at runtime (`validator: false`): types and Zod schemas come from
 the same OpenAPI, and a strict runtime check would crash an installed mobile build the day the
 API adds a field. Validate inputs (forms) with the Zod schemas; trust the typed response.
 
-Naming comes from the backend handler name (operationId): `list_todos` → `listTodos`.
+Naming comes from the backend handler name (operationId): `list_tasks` → `listTasks`.
 `baseURL` must be the API **origin** (paths include `/api/v1`).

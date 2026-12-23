@@ -14,13 +14,13 @@ from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.notifications.provider import NotificationsProvider
 from app.modules.notifications.router import router as notifications_router
-from app.modules.todos.events import TodoChanged
-from app.modules.todos.provider import TodosProvider
-from app.modules.todos.router import router as todos_router
+from app.modules.tasks.events import TaskChanged
+from app.modules.tasks.provider import TasksProvider
+from app.modules.tasks.router import router as tasks_router
 from app.modules.users.provider import UsersProvider
 from app.modules.users.router import router as users_router
 
-MODULE_PROVIDERS = [UsersProvider, AuthProvider, NotificationsProvider, TodosProvider]
+MODULE_PROVIDERS = [UsersProvider, AuthProvider, NotificationsProvider, TasksProvider]
 
 MODULE_ROUTERS: list[APIRouter] = [
     health_router,
@@ -28,8 +28,8 @@ MODULE_ROUTERS: list[APIRouter] = [
     users_router,
     accounts_router,
     notifications_router,
-    todos_router,
+    tasks_router,
 ]
 
 # Socket.IO payloads, exported to OpenAPI so the frontend gets typed events.
-REALTIME_EVENTS: list[type[Event]] = [TodoChanged]
+REALTIME_EVENTS: list[type[Event]] = [TaskChanged]

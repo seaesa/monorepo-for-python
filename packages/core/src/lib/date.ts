@@ -19,3 +19,13 @@ export function formatDate(value: DateInput, pattern = 'P') {
 export function formatRelative(value: DateInput) {
   return value ? formatDistanceToNow(toDate(value), { addSuffix: true, locale: dateLocale() }) : '';
 }
+
+/** `<input type="datetime-local">` speaks local wall time; the API speaks UTC instants. */
+export const toLocalDateTimeInput = (value: DateInput) =>
+  value ? format(toDate(value), "yyyy-MM-dd'T'HH:mm") : '';
+
+export const fromLocalDateTimeInput = (value: string) =>
+  value ? new Date(value).toISOString() : null;
+
+/** Minutes east of UTC on this device, as the API takes them. */
+export const utcOffsetMinutes = () => -new Date().getTimezoneOffset();

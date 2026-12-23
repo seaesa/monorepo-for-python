@@ -3,7 +3,7 @@
 // `app-route-from-map` ast-grep rule rejects a path written as a string anywhere else.
 //
 // A page with a parameter gets its own entry (never extend a route by hand at the call site):
-//   todo: (id: string) => `/todos/${id}` as const,
+//   task: (id: string) => `/tasks/${id}` as const,
 // Keep `as const`: typedRoutes only checks a literal path type.
 export const routes = {
   home: () => '/' as const,

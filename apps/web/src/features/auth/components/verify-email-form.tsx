@@ -23,7 +23,7 @@ export function VerifyEmailForm({ token }: { token: string }) {
         title={t('auth.verify.successTitle')}
         description={t('auth.verify.successDescription')}
         actionLabel={t('auth.verify.continue')}
-        href={routes.todos()}
+        href={routes.overview()}
       />
     );
   }

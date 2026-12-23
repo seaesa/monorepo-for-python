@@ -11,6 +11,14 @@ export const zChangePasswordRequest = z.object({
 });
 
 /**
+ * DayCount
+ */
+export const zDayCount = z.object({
+    date: z.iso.date(),
+    count: z.int()
+});
+
+/**
  * DeleteAccountRequest
  */
 export const zDeleteAccountRequest = z.object({
@@ -134,42 +142,75 @@ export const zResetPasswordRequest = z.object({
 export const zRole = z.enum(['member', 'admin']);
 
 /**
- * TodoCreate
+ * TaskStatus
  */
-export const zTodoCreate = z.object({
+export const zTaskStatus = z.enum([
+    'TODO',
+    'IN_PROGRESS',
+    'DONE'
+]);
+
+/**
+ * TaskCreate
+ */
+export const zTaskCreate = z.object({
     title: z.string().min(1).max(255),
-    description: z.string().max(5000).nullish()
+    description: z.string().max(5000).nullish(),
+    status: zTaskStatus.optional().default('TODO'),
+    dueAt: z.iso.datetime().nullish()
 });
 
 /**
- * TodoRead
+ * TaskRead
  */
-export const zTodoRead = z.object({
+export const zTaskRead = z.object({
     id: z.uuid(),
     title: z.string(),
     description: z.string().nullable(),
-    completed: z.boolean(),
+    status: zTaskStatus,
+    dueAt: z.iso.datetime().nullable(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime()
 });
 
 /**
- * CursorPage[TodoRead]
+ * CursorPage[TaskRead]
  */
-export const zCursorPageTodoRead = z.object({
-    items: z.array(zTodoRead),
+export const zCursorPageTaskRead = z.object({
+    items: z.array(zTaskRead),
     nextCursor: z.string().nullable()
 });
 
 /**
- * TodoUpdate
+ * TaskStatusCounts
  *
- * `title` and `completed` cannot be nulled; `description` can (it clears the value).
+ * Keys are the `TaskStatus` values themselves.
  */
-export const zTodoUpdate = z.object({
+export const zTaskStatusCounts = z.object({
+    TODO: z.int(),
+    IN_PROGRESS: z.int(),
+    DONE: z.int()
+});
+
+/**
+ * TaskStats
+ */
+export const zTaskStats = z.object({
+    byStatus: zTaskStatusCounts,
+    overdue: z.int(),
+    createdByDay: z.array(zDayCount)
+});
+
+/**
+ * TaskUpdate
+ *
+ * `title` and `status` cannot be nulled; `description` and `due_at` can (it clears them).
+ */
+export const zTaskUpdate = z.object({
     title: z.string().min(1).max(255).optional(),
     description: z.string().max(5000).nullish(),
-    completed: z.boolean().optional()
+    status: zTaskStatus.optional(),
+    dueAt: z.iso.datetime().nullish()
 });
 
 /**
@@ -228,25 +269,25 @@ export const zVerifyEmailRequest = z.object({
 });
 
 /**
- * TodoChanged
+ * TaskChanged
  *
- * Sent to the owner (all their devices) after any todo write.
+ * Sent to the owner (all their devices) after any task write.
  */
-export const zTodoChanged = z.object({
+export const zTaskChanged = z.object({
     action: z.enum([
         'created',
         'updated',
         'deleted'
     ]),
     id: z.uuid(),
-    todo: zTodoRead.nullish().default(null)
+    task: zTaskRead.nullish().default(null)
 });
 
 /**
  * Socket.IO events sent by the server: event name -> payload.
  */
 export const zRealtimeEvents = z.object({
-    'todos.changed': zTodoChanged
+    'tasks.changed': zTaskChanged
 });
 
 /**
@@ -389,50 +430,59 @@ export const zUnregisterPushDevicePath = z.object({
  */
 export const zUnregisterPushDeviceResponse = z.void();
 
-export const zListTodosQuery = z.object({
+export const zListTasksQuery = z.object({
     limit: z.int().gte(1).lte(100).optional().default(20),
     cursor: z.string().nullish(),
-    completed: z.boolean().nullish(),
+    status: zTaskStatus.nullish(),
     q: z.string().max(100).nullish()
 });
 
 /**
  * Successful Response
  */
-export const zListTodosResponse = zCursorPageTodoRead;
+export const zListTasksResponse = zCursorPageTaskRead;
 
-export const zCreateTodoBody = zTodoCreate;
+export const zCreateTaskBody = zTaskCreate;
 
 /**
  * Successful Response
  */
-export const zCreateTodoResponse = zTodoRead;
+export const zCreateTaskResponse = zTaskRead;
 
-export const zDeleteTodoPath = z.object({
-    todoId: z.uuid()
+export const zGetTaskStatsQuery = z.object({
+    utcOffset: z.int().gte(-720).lte(840).optional().default(0)
 });
 
 /**
  * Successful Response
  */
-export const zDeleteTodoResponse = z.void();
+export const zGetTaskStatsResponse = zTaskStats;
 
-export const zGetTodoPath = z.object({
-    todoId: z.uuid()
+export const zDeleteTaskPath = z.object({
+    taskId: z.uuid()
 });
 
 /**
  * Successful Response
  */
-export const zGetTodoResponse = zTodoRead;
+export const zDeleteTaskResponse = z.void();
 
-export const zUpdateTodoBody = zTodoUpdate;
-
-export const zUpdateTodoPath = z.object({
-    todoId: z.uuid()
+export const zGetTaskPath = z.object({
+    taskId: z.uuid()
 });
 
 /**
  * Successful Response
  */
-export const zUpdateTodoResponse = zTodoRead;
+export const zGetTaskResponse = zTaskRead;
+
+export const zUpdateTaskBody = zTaskUpdate;
+
+export const zUpdateTaskPath = z.object({
+    taskId: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zUpdateTaskResponse = zTaskRead;

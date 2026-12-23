@@ -32,7 +32,7 @@ src/app/
   modules/
     __init__.py      MODULE_PROVIDERS + MODULE_ROUTERS + REALTIME_EVENTS registry
     <module>/        models · schemas · repository · service · provider · router · tasks · events · templates
-                     shipped: auth, users, todos (reference example), notifications, health
+                     shipped: auth, users, tasks (reference example), notifications, health
 migrations/          Alembic (async), file names prefixed by date
 tests/               pytest against real Postgres + Redis (db `app_test`, redis db 15)
 scripts/export_openapi.py   writes ../../packages/api-client/openapi.json
@@ -67,8 +67,8 @@ their dependencies through `__init__`.
 - **Record access:** `tests/architecture/test_record_access.py` calls every route with a `{param}` as another user and expects 403/404. A new kind of id needs a fixture there, or the test fails.
 - **Errors:** raise `NotFoundError`, `ConflictError`, `UnauthorizedError`, `ForbiddenError` or an `AppError` subclass. Codes come from the `ErrorCode` enum (`shared/schemas.py`) — add a member for each new case (clients translate by code; typecheck in `packages/i18n` forces the translation). Pass `field="<camelCaseField>"` when the error belongs to one input so forms show it under that field. `message` is an English fallback only; never rely on it for UI.
 - **Schemas:** every request/response model inherits `app.shared.schemas.Schema` (camelCase aliases, `from_attributes`). Name them `<Entity>Read/Create/Update/Filter`. Put validation constraints on fields (`Field(min_length=…)`): they become Zod rules in the frontend.
-- **Routers:** `APIRouter(prefix=…, tags=[…], route_class=DishkaRoute)`. Inject with `FromDishka[Service]`; auth with `user: CurrentUser`. Always annotate the return type (it becomes the response schema). Path params are camelCase: `Annotated[uuid.UUID, Path(alias="todoId")]` with `"/{todoId}"`.
-- **operationId = handler function name**, and the TS SDK is named after it (`list_todos` → `listTodos`, `listTodosOptions`). Names must be unique across the API (`tests/core/test_openapi.py` checks this) and should be `verb_noun`.
+- **Routers:** `APIRouter(prefix=…, tags=[…], route_class=DishkaRoute)`. Inject with `FromDishka[Service]`; auth with `user: CurrentUser`. Always annotate the return type (it becomes the response schema). Path params are camelCase: `Annotated[uuid.UUID, Path(alias="taskId")]` with `"/{taskId}"`.
+- **operationId = handler function name**, and the TS SDK is named after it (`list_tasks` → `listTasks`, `listTasksOptions`). Names must be unique across the API (`tests/core/test_openapi.py` checks this) and should be `verb_noun`.
 - **DI:** each module has a `provider.py` (`Provider` with `scope = Scope.REQUEST`, `provide(Class)`); register it in `MODULE_PROVIDERS`. App-wide singletons (engine, Redis, settings, `RealtimePublisher`) live in `core/ioc.py`.
 - **Background work:** taskiq tasks in `<module>/tasks.py`: `@broker.task async def …(…, container: AsyncContainer = WorkerContainer)`, resolving services with `async with container() as scope: await scope.get(X)`. Enqueue with `await task.kiq(...)` after commit. Retries use `stamina.retry_context(on=<transient errors>)` inside the task. Add a new `tasks.py` to the `worker` script in `package.json`. Tests use an in-memory broker that runs each task inside the request, and stamina retries without waiting.
 - **Realtime:** Socket.IO at `/ws/socket.io` on the API origin; clients send `auth: { token }` and join room `user:<id>` (all their devices). Define payloads in `<module>/events.py` (subclass `Event`, set `event_name = "<module>.<what>"`), add them to `REALTIME_EVENTS`, inject `RealtimePublisher` in the service and call `await self.realtime.to_user(user_id, event)` after commit. Run `pnpm codegen` so the frontend gets the typed event.
@@ -82,7 +82,7 @@ their dependencies through `__init__`.
   their commit, where `copy` is a `PushCopy` (`{locale: PushContent(title, body)}`) built in the
   module's `templates.py`. Delivery is a taskiq task that renders each device in the locale it
   registered with (fallback `en`) and deletes tokens Expo reports as dead. Put a deep link in
-  `data={"url": "/todos"}`; the mobile app navigates there on tap. Signing out everywhere forgets
+  `data={"url": "/tasks"}`; the mobile app navigates there on tap. Signing out everywhere forgets
   the user's devices. Backends: `PUSH_BACKEND=console|expo|outbox` (`push_outbox` fixture in tests).
 - **Access control** (ADR 0004): check permissions, never roles. Add a `Permission` member and map
   it to roles in `shared/permissions.py`, then guard the route with
@@ -126,7 +126,7 @@ their dependencies through `__init__`.
 3. Register provider + router in `modules/__init__.py` (a new `tasks.py` in the `worker` script of `package.json`, events in `REALTIME_EVENTS`).
 4. `uv run alembic revision --autogenerate -m "<change>"`, review the file, `uv run alembic upgrade head`.
 5. Add `app.modules.<name>` to the `containers` of the layer contract in `pyproject.toml`. List its allowed dependencies in `MODULE_DEPS`.
-6. Tests in `tests/modules/<name>/test_<behaviour>.py` (create the folder with an `__init__.py`; the architecture test fails without it), for the business rules only. One `class TestXxx` per behaviour, no base classes in tests; call the API through `tests/support` (`jane.todos.create(...)`, a new `BaseApi` subclass for a new area) and the `jane` / `accounts` / `auth_api` / `mailbox` fixtures (see `docs/testing.md`). pytest runs with `--strict-markers --strict-config`, `xfail_strict` and warnings as errors: a new warning fails the suite. Tests run in random order (pytest-randomly; reproduce a failure with `--randomly-seed=<seed>`), so a test never relies on another one's state. `pnpm --filter api test` enforces an 85% coverage floor; on a PR, the changed lines must be 80% covered (diff-cover).
+6. Tests in `tests/modules/<name>/test_<behaviour>.py` (create the folder with an `__init__.py`; the architecture test fails without it), for the business rules only. One `class TestXxx` per behaviour, no base classes in tests; call the API through `tests/support` (`jane.tasks.create(...)`, a new `BaseApi` subclass for a new area) and the `jane` / `accounts` / `auth_api` / `mailbox` fixtures (see `docs/testing.md`). pytest runs with `--strict-markers --strict-config`, `xfail_strict` and warnings as errors: a new warning fails the suite. Tests run in random order (pytest-randomly; reproduce a failure with `--randomly-seed=<seed>`), so a test never relies on another one's state. `pnpm --filter api test` enforces an 85% coverage floor; on a PR, the changed lines must be 80% covered (diff-cover).
 7. From repo root: `pnpm codegen`.
 
 ## Commands
@@ -142,7 +142,7 @@ uv run mypy . && uv run basedpyright      # two type checkers, strict, src and t
 uv run vulture                           # dead code; vulture_whitelist.py lists names used by name
 uv run lint-imports && uv run deptry src # layer contracts, declared dependencies
 uv run pytest                            # needs `pnpm infra:up` (real Postgres + Redis)
-uv run pytest tests/modules/todos -q     # one module while iterating
+uv run pytest tests/modules/tasks -q     # one module while iterating
 ```
 
 Done = `pnpm --filter api lint`, `pnpm --filter api typecheck`, `alembic check`, `pytest`, `pnpm --filter api fuzz` (Schemathesis against `/openapi.json`, config in `schemathesis.toml`; silence a check per operation with a reason, never globally) (and `db:lint` for a new migration) all pass, and `pnpm codegen` was run if any schema/route changed.

@@ -68,7 +68,7 @@ export function DataTable<TData extends RowData>({
         {toolbar}
         <DataTableViewOptions table={table} />
       </div>
-      <div className="overflow-hidden rounded-xl border">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader className="bg-muted/40">
             {table.getHeaderGroups().map((group) => (
@@ -101,12 +101,12 @@ export function DataTable<TData extends RowData>({
                   }}
                 >
                   {isExpandable ? (
-                    <TableCell className="align-top">
+                    <TableCell>
                       <ExpandToggle row={row} />
                     </TableCell>
                   ) : null}
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="align-top">
+                    <TableCell key={cell.id}>
                       <FlexRender cell={cell} />
                     </TableCell>
                   ))}

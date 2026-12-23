@@ -89,7 +89,7 @@ others; the git hooks (lefthook) and CI stop every agent; the Claude Code hooks 
   makes every spec match a source of the same name (`cells.via-warehouse.spec.ts` is one
   scenario of `cells.ts`); `tests` puts web and mobile specs in a `__tests__/` folder beside that
   source (every other check reads `__tests__/` as the folder above it). `groups` reads a plural as
-  its singular when both appear (`todos.ts` joins `todo-sections.ts`). There is no cap on files per folder; a
+  its singular when both appear (`tasks.ts` joins `task-sections.ts`). There is no cap on files per folder; a
   folder grows as long as its files belong to it.
 - **Actions** (`lint:actions`, zizmor). Every `uses:` is pinned to a commit SHA (`pinact run`
   pins new ones; Renovate keeps the digests current), checkouts drop the token

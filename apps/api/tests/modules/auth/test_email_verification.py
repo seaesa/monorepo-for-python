@@ -87,7 +87,7 @@ class TestVerificationGate:
     ) -> None:
         actor = await accounts.register(JANE)
 
-        response = await actor.todos.list()
+        response = await actor.tasks.list()
 
         assert response.status_code == 403
         assert response.json()["code"] == "email_not_verified"
@@ -106,7 +106,7 @@ class TestVerificationGate:
         actor = await accounts.register(JANE)
 
         await auth_api.verify_email(mailbox.token(Mailbox.VERIFY))
-        response = await actor.todos.list()
+        response = await actor.tasks.list()
 
         assert response.status_code == 200
         assert response.json()["items"] == []

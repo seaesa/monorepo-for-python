@@ -1,6 +1,6 @@
 # Adding a feature
 
-The `todos` feature is the reference implementation: copy its shape. This walkthrough adds a
+The `tasks` feature is the reference implementation: copy its shape. This walkthrough adds a
 `notes` feature with the same moving parts.
 
 ## 1. Backend module

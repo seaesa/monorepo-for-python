@@ -21,7 +21,7 @@ def test_names_are_snake_case_and_tables_plural() -> None:
     ]
     bad += [table.name for table in TABLES if not SNAKE.match(table.name)]
     bad += [
-        f"{table.name} (plural, e.g. todos)" for table in TABLES if not table.name.endswith("s")
+        f"{table.name} (plural, e.g. tasks)" for table in TABLES if not table.name.endswith("s")
     ]
     assert not bad, "Table and column names are snake_case, tables plural:\n" + "\n".join(bad)
 

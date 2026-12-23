@@ -1738,11 +1738,11 @@
         ]
       }
     },
-    "/api/v1/todos": {
+    "/api/v1/tasks": {
       "get": {
-        "tags": ["todos"],
-        "summary": "List Todos",
-        "operationId": "list_todos",
+        "tags": ["tasks"],
+        "summary": "List Tasks",
+        "operationId": "list_tasks",
         "security": [
           {
             "HTTPBearer": []
@@ -1778,19 +1778,19 @@
             }
           },
           {
-            "name": "completed",
+            "name": "status",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "boolean"
+                  "$ref": "#/components/schemas/TaskStatus"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Completed"
+              "title": "Status"
             }
           },
           {
@@ -1819,7 +1819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CursorPage_TodoRead_"
+                  "$ref": "#/components/schemas/CursorPage_TaskRead_"
                 }
               }
             }
@@ -1897,9 +1897,9 @@
         }
       },
       "post": {
-        "tags": ["todos"],
-        "summary": "Create Todo",
-        "operationId": "create_todo",
+        "tags": ["tasks"],
+        "summary": "Create Task",
+        "operationId": "create_task",
         "security": [
           {
             "HTTPBearer": []
@@ -1910,7 +1910,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TodoCreate"
+                "$ref": "#/components/schemas/TaskCreate"
               }
             }
           }
@@ -1921,7 +1921,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TodoRead"
+                  "$ref": "#/components/schemas/TaskRead"
                 }
               }
             }
@@ -1999,11 +1999,11 @@
         }
       }
     },
-    "/api/v1/todos/{todoId}": {
+    "/api/v1/tasks/stats": {
       "get": {
-        "tags": ["todos"],
-        "summary": "Get Todo",
-        "operationId": "get_todo",
+        "tags": ["tasks"],
+        "summary": "Get Task Stats",
+        "operationId": "get_task_stats",
         "security": [
           {
             "HTTPBearer": []
@@ -2011,13 +2011,123 @@
         ],
         "parameters": [
           {
-            "name": "todoId",
+            "name": "utcOffset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 840,
+              "minimum": -720,
+              "description": "Minutes east of UTC, so that a day is the caller's day.",
+              "default": 0,
+              "title": "Utcoffset"
+            },
+            "description": "Minutes east of UTC, so that a day is the caller's day."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{taskId}": {
+      "get": {
+        "tags": ["tasks"],
+        "summary": "Get Task",
+        "operationId": "get_task",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "taskId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Todoid"
+              "title": "Taskid"
             }
           }
         ],
@@ -2027,7 +2137,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TodoRead"
+                  "$ref": "#/components/schemas/TaskRead"
                 }
               }
             }
@@ -2105,9 +2215,9 @@
         }
       },
       "patch": {
-        "tags": ["todos"],
-        "summary": "Update Todo",
-        "operationId": "update_todo",
+        "tags": ["tasks"],
+        "summary": "Update Task",
+        "operationId": "update_task",
         "security": [
           {
             "HTTPBearer": []
@@ -2115,13 +2225,13 @@
         ],
         "parameters": [
           {
-            "name": "todoId",
+            "name": "taskId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Todoid"
+              "title": "Taskid"
             }
           }
         ],
@@ -2130,7 +2240,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TodoUpdate"
+                "$ref": "#/components/schemas/TaskUpdate"
               }
             }
           }
@@ -2141,7 +2251,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TodoRead"
+                  "$ref": "#/components/schemas/TaskRead"
                 }
               }
             }
@@ -2219,9 +2329,9 @@
         }
       },
       "delete": {
-        "tags": ["todos"],
-        "summary": "Delete Todo",
-        "operationId": "delete_todo",
+        "tags": ["tasks"],
+        "summary": "Delete Task",
+        "operationId": "delete_task",
         "security": [
           {
             "HTTPBearer": []
@@ -2229,13 +2339,13 @@
         ],
         "parameters": [
           {
-            "name": "todoId",
+            "name": "taskId",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Todoid"
+              "title": "Taskid"
             }
           }
         ],
@@ -2337,11 +2447,11 @@
         "required": ["currentPassword", "newPassword"],
         "title": "ChangePasswordRequest"
       },
-      "CursorPage_TodoRead_": {
+      "CursorPage_TaskRead_": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/TodoRead"
+              "$ref": "#/components/schemas/TaskRead"
             },
             "type": "array",
             "title": "Items"
@@ -2360,7 +2470,7 @@
         },
         "type": "object",
         "required": ["items", "nextCursor"],
-        "title": "CursorPage[TodoRead]"
+        "title": "CursorPage[TaskRead]"
       },
       "CursorPage_UserRead_": {
         "properties": {
@@ -2386,6 +2496,22 @@
         "type": "object",
         "required": ["items", "nextCursor"],
         "title": "CursorPage[UserRead]"
+      },
+      "DayCount": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": ["date", "count"],
+        "title": "DayCount"
       },
       "DeleteAccountRequest": {
         "properties": {
@@ -2615,7 +2741,7 @@
         "enum": ["member", "admin"],
         "title": "Role"
       },
-      "TodoCreate": {
+      "TaskCreate": {
         "properties": {
           "title": {
             "type": "string",
@@ -2634,13 +2760,29 @@
               }
             ],
             "title": "Description"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus",
+            "default": "TODO"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
           }
         },
         "type": "object",
         "required": ["title"],
-        "title": "TodoCreate"
+        "title": "TaskCreate"
       },
-      "TodoRead": {
+      "TaskRead": {
         "properties": {
           "id": {
             "format": "uuid",
@@ -2662,9 +2804,20 @@
             ],
             "title": "Description"
           },
-          "completed": {
-            "title": "Completed",
-            "type": "boolean"
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
           },
           "createdAt": {
             "format": "date-time",
@@ -2677,11 +2830,59 @@
             "type": "string"
           }
         },
-        "required": ["id", "title", "description", "completed", "createdAt", "updatedAt"],
-        "title": "TodoRead",
+        "required": ["id", "title", "description", "status", "dueAt", "createdAt", "updatedAt"],
+        "title": "TaskRead",
         "type": "object"
       },
-      "TodoUpdate": {
+      "TaskStats": {
+        "properties": {
+          "byStatus": {
+            "$ref": "#/components/schemas/TaskStatusCounts"
+          },
+          "overdue": {
+            "type": "integer",
+            "title": "Overdue",
+            "description": "Past their due time and not done."
+          },
+          "createdByDay": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "type": "array",
+            "title": "Createdbyday",
+            "description": "The last 14 days, oldest first, today last."
+          }
+        },
+        "type": "object",
+        "required": ["byStatus", "overdue", "createdByDay"],
+        "title": "TaskStats"
+      },
+      "TaskStatus": {
+        "enum": ["TODO", "IN_PROGRESS", "DONE"],
+        "title": "TaskStatus",
+        "type": "string"
+      },
+      "TaskStatusCounts": {
+        "properties": {
+          "TODO": {
+            "type": "integer",
+            "title": "Todo"
+          },
+          "IN_PROGRESS": {
+            "type": "integer",
+            "title": "In Progress"
+          },
+          "DONE": {
+            "type": "integer",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": ["TODO", "IN_PROGRESS", "DONE"],
+        "title": "TaskStatusCounts",
+        "description": "Keys are the `TaskStatus` values themselves."
+      },
+      "TaskUpdate": {
         "properties": {
           "title": {
             "type": "string",
@@ -2701,14 +2902,25 @@
             ],
             "title": "Description"
           },
-          "completed": {
-            "type": "boolean",
-            "title": "Completed"
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
           }
         },
         "type": "object",
-        "title": "TodoUpdate",
-        "description": "`title` and `completed` cannot be nulled; `description` can (it clears the value)."
+        "title": "TaskUpdate",
+        "description": "`title` and `status` cannot be nulled; `description` and `due_at` can (it clears them)."
       },
       "TokenPair": {
         "properties": {
@@ -2835,8 +3047,8 @@
         "required": ["token"],
         "title": "VerifyEmailRequest"
       },
-      "TodoChanged": {
-        "description": "Sent to the owner (all their devices) after any todo write.",
+      "TaskChanged": {
+        "description": "Sent to the owner (all their devices) after any task write.",
         "properties": {
           "action": {
             "enum": ["created", "updated", "deleted"],
@@ -2848,10 +3060,10 @@
             "title": "Id",
             "type": "string"
           },
-          "todo": {
+          "task": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/TodoRead"
+                "$ref": "#/components/schemas/TaskRead"
               },
               {
                 "type": "null"
@@ -2861,18 +3073,18 @@
           }
         },
         "required": ["action", "id"],
-        "title": "TodoChanged",
+        "title": "TaskChanged",
         "type": "object"
       },
       "RealtimeEvents": {
         "type": "object",
         "description": "Socket.IO events sent by the server: event name -> payload.",
         "properties": {
-          "todos.changed": {
-            "$ref": "#/components/schemas/TodoChanged"
+          "tasks.changed": {
+            "$ref": "#/components/schemas/TaskChanged"
           }
         },
-        "required": ["todos.changed"]
+        "required": ["tasks.changed"]
       },
       "RealtimeTransport": {
         "type": "object",

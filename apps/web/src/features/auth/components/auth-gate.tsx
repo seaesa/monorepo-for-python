@@ -25,7 +25,8 @@ export function AuthGate({
   const allowed = require === 'auth' ? authenticated : !authenticated;
 
   useEffect(() => {
-    if (hydrated && !allowed) router.replace(require === 'auth' ? routes.login() : routes.todos());
+    if (hydrated && !allowed)
+      router.replace(require === 'auth' ? routes.login() : routes.overview());
   }, [hydrated, allowed, require, router]);
 
   if (!hydrated || !allowed) {

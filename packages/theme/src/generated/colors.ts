@@ -32,6 +32,9 @@ export const hexColors = {
     sidebarAccentForeground: '#171717',
     sidebarBorder: '#e5e5e5',
     sidebarRing: '#a1a1a1',
+    success: '#0e8c41',
+    warning: '#bf6600',
+    info: '#026fd7',
   },
   dark: {
     background: '#0a0a0a',
@@ -65,5 +68,8 @@ export const hexColors = {
     sidebarAccentForeground: '#fafafa',
     sidebarBorder: '#ffffff1a',
     sidebarRing: '#737373',
+    success: '#51c672',
+    warning: '#f5ae39',
+    info: '#59aaf8',
   },
 } as const;

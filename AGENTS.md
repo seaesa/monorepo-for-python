@@ -114,8 +114,8 @@ the rule wins.
 | A decision that is costly to reverse                         | an ADR in `docs/adr/` before the change                                                                                                                                |
 | A test                                                       | Next to the logic it protects; see [Testing](#testing)                                                                                                                 |
 
-Feature names match across layers: `apps/api/.../modules/todos`, `packages/core/src/features/todos`,
-`apps/*/src/features/todos`. A feature folder in an app has `components/` and, only when needed,
+Feature names match across layers: `apps/api/.../modules/tasks`, `packages/core/src/features/tasks`,
+`apps/*/src/features/tasks`. A feature folder in an app has `components/` and, only when needed,
 `hooks/` for UI-only hooks of that feature.
 
 **Components and hooks never share a file** (enforced by oxlint):
@@ -137,22 +137,22 @@ user-facing copy in backend `templates.py`.
 
 | Thing                         | Convention                                                                    | Example                                         |
 | ----------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------- |
-| TS files and folders          | kebab-case; the file is named after its main export (`repo/file-export-name`) | `use-push-registration.ts`, `todo-item.tsx`     |
+| TS files and folders          | kebab-case; the file is named after its main export (`repo/file-export-name`) | `use-push-registration.ts`, `task-item.tsx`     |
 | Python files, functions, vars | snake_case; classes PascalCase                                                | `push_enabled_copy`, `NotificationService`      |
-| React components              | PascalCase named export, noun phrase                                          | `TodoList`, `DeviceSection`                     |
-| Hooks                         | `use` + what it gives you, not how it works                                   | `useCurrentUser`, `useTodoList`, `useLoginForm` |
-| Query hooks                   | `use<Entity>` / `use<Entity>s` / `useInfinite<Entity>s`                       | `useInfiniteTodos`                              |
-| Mutation hooks                | `use<Verb><Entity>`                                                           | `useCreateTodo`, `useRegisterPushDevice`        |
+| React components              | PascalCase named export, noun phrase                                          | `TaskList`, `DeviceSection`                     |
+| Hooks                         | `use` + what it gives you, not how it works                                   | `useCurrentUser`, `useTaskList`, `useLoginForm` |
+| Query hooks                   | `use<Entity>` / `use<Entity>s` / `useInfinite<Entity>s`                       | `useInfiniteTasks`                              |
+| Mutation hooks                | `use<Verb><Entity>`                                                           | `useCreateTask`, `useRegisterPushDevice`        |
 | Form hooks                    | `use<Action>Form` returning `{ form, onSubmit, … }`                           | `useResetPasswordForm`                          |
 | Stores                        | `use<Thing>Store`                                                             | `useAuthStore`, `usePreferencesStore`           |
 | Booleans                      | `is`/`has`/`can`/`should` + condition (`repo/naming`)                         | `isDone`, `hasNextPage`, `canEdit`              |
 | Event handlers / callbacks    | props `on<Event>`, local handlers `handle<Event>`                             | `onCreated`, `handleSubmit`                     |
-| Constants                     | `SCREAMING_SNAKE_CASE` for fixed sets and config                              | `TODO_STATUS_FILTERS`, `SUPPORTED_LOCALES`      |
-| API handlers (operationId)    | `verb_noun`, unique across the API → SDK names                                | `list_todos` → `listTodos`, `listTodosOptions`  |
-| Realtime events               | `<module>.<past-tense or noun>`                                               | `todos.changed`                                 |
-| i18n keys                     | `<feature>.<element>` camelCase, grouped by feature                           | `todos.deleteTitle`, `errors.email_taken`       |
+| Constants                     | `SCREAMING_SNAKE_CASE` for fixed sets and config                              | `TASK_STATUS_FILTERS`, `SUPPORTED_LOCALES`      |
+| API handlers (operationId)    | `verb_noun`, unique across the API → SDK names                                | `list_tasks` → `listTasks`, `listTasksOptions`  |
+| Realtime events               | `<module>.<past-tense or noun>`                                               | `tasks.changed`                                 |
+| i18n keys                     | `<feature>.<element>` camelCase, grouped by feature                           | `tasks.deleteTitle`, `errors.email_taken`       |
 
-Name for the reader who sees only the call site: `useTodoList()` over `useData()`,
+Name for the reader who sees only the call site: `useTaskList()` over `useData()`,
 `formatRelativeDate` over `fmt`. No abbreviations beyond universal ones (`id`, `url`, `api`).
 Full guide with decision examples: [docs/conventions.md](docs/conventions.md).
 
@@ -265,7 +265,7 @@ Forms get all of this for free through `useApiForm` (`packages/core/src/hooks/us
 
 ## Workflow
 
-1. Read the nested `AGENTS.md` of the areas you touch; look at the `todos` feature as the reference.
+1. Read the nested `AGENTS.md` of the areas you touch; look at the `tasks` feature as the reference.
 2. Backend first (module → migration → tests → `pnpm codegen`), then `packages/core`, then i18n,
    then both apps. Step-by-step: [docs/adding-a-feature.md](docs/adding-a-feature.md).
 3. Keep the change scoped to the request. Mention unrelated problems instead of fixing them.
@@ -345,7 +345,7 @@ pnpm sync:check ../SCLM            # shared tooling has not drifted (tools/READM
 - Never bypass hooks (`--no-verify`); fix the problem. Never add a disable comment without a
   `-- reason`. Python: `# noqa: <code> -- <why>`, `# type: ignore[<code>]  # <why>`.
 - A real project word cspell does not know goes in `.cspell/project-words.txt`; a typo gets fixed.
-- Commits: `type(scope): subject` in English, e.g. `feat(todos): add due date`. Scopes come from folder
+- Commits: `type(scope): subject` in English, e.g. `feat(tasks): add due date`. Scopes come from folder
   names in `commitlint.config.ts`.
 
 Tooling shared with the SCLM project (byte-identical files, checked by

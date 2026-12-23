@@ -37,7 +37,7 @@ tests/
   conftest.py          fixtures only (app, clients, outboxes, actors)
   support/             test infrastructure, no tests
     data.py            UserData, make_user(), JANE, BOB, PASSWORD
-    api.py             BaseApi → AuthApi, UsersApi, TodosApi, NotificationsApi, HealthApi; expect()
+    api.py             BaseApi → AuthApi, UsersApi, TasksApi, NotificationsApi, HealthApi; expect()
     actors.py          Actor (a signed-in user + their APIs), Accounts (register / sign_up / login)
     mailbox.py         Mailbox: read verification and reset links out of the outbox
   modules/<module>/    one folder per src/app/modules/<module>, one file per behaviour area
@@ -58,18 +58,18 @@ down, with `REQUIRE_EMAIL_VERIFICATION=false` so a fresh account signs in at onc
 - Every page loads with no console error, exception or 4xx/5xx (`fixtures.ts` fails the test).
   A new page gets a line in `pages.e2e-spec.ts`.
 - Each list's filters round-trip between the control, the URL and the API request; a new list
-  filter gets a test like `todo-list.e2e-spec.ts`.
+  filter gets a test like `task-list.e2e-spec.ts`.
 - When two controls show the same state (a quick-view tab and the date filter it sets), test both
   directions: picking one shows its value in the other, and editing the other moves the first.
 - Find elements by role and by the `@repo/i18n` text, not by CSS.
 
 ## Writing a test
 
-- Group tests in a `class TestXxx` per behaviour (`TestRefreshRotation`, `TestTodoOwnership`).
+- Group tests in a `class TestXxx` per behaviour (`TestRefreshRotation`, `TestTaskOwnership`).
   Test classes have no base class and no `setup`/`teardown`: state comes from fixtures.
 - Inheritance lives only in `support/`: a new endpoint area is a new `BaseApi` subclass in
   `support/api.py`, exposed on `Actor` if users call it as themselves.
-- Talk to the API through `support/`, not raw URLs: `await jane.todos.create("Buy milk")`,
+- Talk to the API through `support/`, not raw URLs: `await jane.tasks.create("Buy milk")`,
   `expect(response, 201)` when the status is not what the test is about.
 - Users come from `support/data.py`; never repeat an email or password literal.
 - Arrange / act / assert, separated by blank lines; one behaviour per test.

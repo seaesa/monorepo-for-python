@@ -1,9 +1,13 @@
 from collections.abc import Callable
+from datetime import UTC, datetime
 from enum import StrEnum
-from typing import get_args
+from typing import Annotated, get_args
 
 from pydantic import (
+    AfterValidator,
+    AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     GetCoreSchemaHandler,
     GetJsonSchemaHandler,
@@ -79,6 +83,26 @@ class _NotNull:
 
 
 NotNull = _NotNull()
+
+
+def _require_date_time_text(value: object) -> object:
+    # Lax pydantic reads 0 and "0" as seconds since 1970; the contract says RFC 3339 text.
+    if isinstance(value, datetime) or (isinstance(value, str) and "T" in value.upper()):
+        return value
+    raise PydanticCustomError("datetime_type", "Send a date and time with an offset")
+
+
+def _to_utc(value: datetime) -> datetime:
+    try:
+        return value.astimezone(UTC)
+    except OverflowError:
+        raise PydanticCustomError("datetime_range", "This date is out of range") from None
+
+
+# An instant sent by a client: any offset comes in, UTC is stored and answered.
+Instant = Annotated[
+    AwareDatetime, BeforeValidator(_require_date_time_text), AfterValidator(_to_utc)
+]
 
 
 class ErrorCode(StrEnum):

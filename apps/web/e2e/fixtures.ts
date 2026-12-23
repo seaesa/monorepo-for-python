@@ -42,5 +42,5 @@ export async function signUp(page: Page): Promise<void> {
   await page.locator('input[name=password]').fill(password);
   await page.locator('input[name=confirmPassword]').fill(password);
   await page.locator('form button[type=submit]').click();
-  await page.waitForURL((url) => url.pathname === routes.todos());
+  await page.waitForURL((url) => url.pathname === routes.overview());
 }

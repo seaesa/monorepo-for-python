@@ -108,8 +108,8 @@ severity: error
 message: Links and redirects take their path from routes in src/lib/routes.ts, not a string. Add the route there.
 note: |
   A path written or extended by hand has to be found and changed everywhere when a route is renamed.
-  A page with a parameter gets its own entry: `todo: (id: string) => `/todos/${id}` as const`.
-  A link with filters builds the query with the page's nuqs parsers: `createSerializer(PARSERS)(routes.todos(), { status })`.
+  A page with a parameter gets its own entry: `task: (id: string) => `/tasks/${id}` as const`.
+  A link with filters builds the query with the page's nuqs parsers: `createSerializer(PARSERS)(routes.tasks(), { status })`.
 files:
   - apps/web/src/**/*.ts
   - apps/web/src/**/*.tsx
@@ -128,7 +128,7 @@ rule:
       regex: ^['"]/[a-z][^.'"]*['"]$
     - kind: template_string
       regex: ^`/[a-z][^.`]*`$
-    # A route extended by hand: `${routes.todos()}/${id}` or routes.todos() + '?status=done'.
+    # A route extended by hand: `${routes.tasks()}/${id}` or routes.tasks() + '?status=done'.
     - kind: template_string
       regex: \$\{routes\.
     - kind: binary_expression

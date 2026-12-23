@@ -190,7 +190,7 @@ function filesByWord(rule) {
   );
   const words = new Set(counted.map((file) => `${folderOf(file)}/${wordOf(file)}`));
   for (const file of counted) {
-    // `todos.ts` joins `todo-sections.ts`: a plural counts as its singular when both appear.
+    // `tasks.ts` joins `task-sections.ts`: a plural counts as its singular when both appear.
     const plain = `${folderOf(file)}/${wordOf(file)}`;
     const single = plain.replace(/e?s$/, '');
     const word = single !== plain && words.has(single) ? single : plain;

@@ -2,7 +2,7 @@ id: py-service-no-query
 valid:
   - 'from sqlalchemy.ext.asyncio import AsyncSession'
   - 'from sqlalchemy.exc import IntegrityError'
-  - 'from app.modules.todos.repository import TodoRepository'
+  - 'from app.modules.tasks.repository import TaskRepository'
 invalid:
   - 'from sqlalchemy import select'
   - 'from sqlalchemy.orm import selectinload'
@@ -58,22 +58,22 @@ invalid:
 ---
 id: app-route-from-map
 valid:
-  - 'router.push(routes.todos());'
+  - 'router.push(routes.tasks());'
   - "const parts = path.split('/');"
   - "const DISPLAY = 'dd/MM/yyyy';"
   - '<Image src="/brand/logo.png" />;'
   - "type Props = PageProps<'/reset-password'>;"
-  - 'router.push(routes.todo(id));'
+  - 'router.push(routes.task(id));'
   - 'const label = `${count} items`;'
 invalid:
-  - "router.push('/todos');"
+  - "router.push('/tasks');"
   - "router.replace('/');"
   - '<Link href="/login" />;'
   - '<Redirect href="/" />;'
-  - "redirect('/todos');"
-  - 'const href = `/todos/${id}`;'
-  - 'const href = `${routes.todos()}/${id}`;'
-  - "const href = routes.todos() + '?status=done';"
+  - "redirect('/tasks');"
+  - 'const href = `/tasks/${id}`;'
+  - 'const href = `${routes.tasks()}/${id}`;'
+  - "const href = routes.tasks() + '?status=done';"
 ---
 id: api-no-forward-ref
 valid:

@@ -22,7 +22,7 @@ class TestOpenApiContract:
         assert not duplicates, f"Rename route handlers, operationIds must be unique: {duplicates}"
 
     def test_schemas_use_camel_case(self, schema: dict[str, Any]) -> None:
-        props = schema["components"]["schemas"]["TodoRead"]["properties"]
+        props = schema["components"]["schemas"]["TaskRead"]["properties"]
 
         assert "createdAt" in props
         assert "created_at" not in props
@@ -30,8 +30,8 @@ class TestOpenApiContract:
     def test_not_null_patch_fields_are_documented_as_non_nullable(
         self, schema: dict[str, Any]
     ) -> None:
-        props = schema["components"]["schemas"]["TodoUpdate"]["properties"]
+        props = schema["components"]["schemas"]["TaskUpdate"]["properties"]
 
         assert props["title"]["type"] == "string"
-        assert props["completed"]["type"] == "boolean"
+        assert props["status"]["$ref"] == "#/components/schemas/TaskStatus"
         assert {"type": "null"} in props["description"]["anyOf"]

@@ -15,7 +15,7 @@ from app.core.config import Settings
 from app.core.mail import EmailSender, OutboxEmailSender
 from app.core.realtime import SOCKETIO_PATH, RealtimePublisher
 from app.main import create_app
-from app.modules.todos.events import TodoChanged
+from app.modules.tasks.events import TaskChanged
 from tests.support.actors import Accounts, Actor
 from tests.support.api import expect
 from tests.support.data import NEW_PASSWORD, PASSWORD, make_user
@@ -68,7 +68,7 @@ async def live(settings: Settings) -> AsyncIterator[LiveServer]:
 
 
 class TestDelivery:
-    async def test_todo_events_reach_every_owner_device_and_nobody_else(
+    async def test_task_events_reach_every_owner_device_and_nobody_else(
         self, live: LiveServer
     ) -> None:
         owner = await live.accounts.sign_up(OWNER)
@@ -78,14 +78,14 @@ class TestDelivery:
         other = await live.connect(stranger)
 
         try:
-            expect(await owner.todos.create("Realtime"), 201)
+            expect(await owner.tasks.create("Realtime"), 201)
 
             for device in (phone, laptop):
                 name, payload = await device.receive(timeout=5)
-                assert name == "todos.changed"
+                assert name == "tasks.changed"
                 assert isinstance(payload, dict)
                 assert payload["action"] == "created"
-                assert payload["todo"]["title"] == "Realtime"  # camelCase payload, like HTTP
+                assert payload["task"]["title"] == "Realtime"  # camelCase payload, like HTTP
 
             with pytest.raises(socketio.exceptions.TimeoutError):
                 await other.receive(timeout=0.5)
@@ -109,7 +109,7 @@ class TestDelivery:
                 await live.connect(owner.access_token)
 
             again = await live.accounts.login(OWNER, NEW_PASSWORD)
-            expect(await again.todos.create("Private"), 201)
+            expect(await again.tasks.create("Private"), 201)
 
             with pytest.raises(socketio.exceptions.TimeoutError):
                 await stolen.receive(timeout=0.5)
@@ -126,14 +126,14 @@ class TestTransportOutage:
     async def test_a_publish_failure_is_swallowed_and_logged(self) -> None:
         publisher = RealtimePublisher(ExplodingServer())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType] -- a stand-in server that only fails to emit
 
-        await publisher.to_user(uuid.uuid4(), TodoChanged(action="deleted", id=uuid.uuid4()))
+        await publisher.to_user(uuid.uuid4(), TaskChanged(action="deleted", id=uuid.uuid4()))
 
-    async def test_creating_a_todo_survives_a_broken_publisher(
+    async def test_creating_a_task_survives_a_broken_publisher(
         self, api_app: FastAPI, jane: Actor, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         server = await api_app.state.dishka_container.get(socketio.AsyncServer)
         monkeypatch.setattr(server, "emit", ExplodingServer().emit)
 
-        response = await jane.todos.create("still saved")
+        response = await jane.tasks.create("still saved")
 
         assert response.status_code == 201

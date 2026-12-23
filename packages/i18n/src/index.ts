@@ -6,7 +6,7 @@ import { vi } from './locales/vi';
 
 export type { Messages } from './types';
 
-/** Any message key (`todos.title`), for code that stores a key and translates it later. */
+/** Any message key (`tasks.title`), for code that stores a key and translates it later. */
 export type TranslationKey = ParseKeys;
 
 export const SUPPORTED_LOCALES = ['vi', 'en'] as const;

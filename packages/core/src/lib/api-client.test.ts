@@ -73,7 +73,7 @@ describe('configureApiClient', () => {
       fail(config, 401, { code: 'unauthorized', message: 'Session expired' });
     }, tokens);
 
-    const results = await Promise.all([api.listTodos(), api.listTodos()]);
+    const results = await Promise.all([api.listTasks(), api.listTasks()]);
 
     expect(results.map((result) => result.data)).toEqual([
       { items: [], nextCursor: null },
@@ -94,7 +94,7 @@ describe('configureApiClient', () => {
       fail(config, 401, { code: 'unauthorized', message: 'Session expired' });
     }, tokens);
 
-    await expect(api.listTodos({ throwOnError: true })).rejects.toThrow('401');
+    await expect(api.listTasks({ throwOnError: true })).rejects.toThrow('401');
 
     expect(tokens.getAccessToken()).toBeNull();
     expect(tokens.getRefreshToken()).toBeNull();
@@ -110,7 +110,7 @@ describe('configureApiClient', () => {
       fail(config, 401, { code: 'invalid_token', message: 'Token expired' });
     }, tokens);
 
-    await expect(api.listTodos({ throwOnError: true })).rejects.toThrow('401');
+    await expect(api.listTasks({ throwOnError: true })).rejects.toThrow('401');
 
     expect(tokens.getRefreshToken()).toBe('refresh-1');
   });

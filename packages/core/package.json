@@ -15,7 +15,7 @@
     "./notifications": "./src/features/notifications/index.ts",
     "./preferences": "./src/features/preferences/index.ts",
     "./realtime": "./src/realtime/index.ts",
-    "./todos": "./src/features/todos/index.ts",
+    "./tasks": "./src/features/tasks/index.ts",
     "./app-update": "./src/features/app-update/index.ts"
   },
   "imports": {

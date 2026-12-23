@@ -19,13 +19,13 @@ export type ChangePasswordRequest = {
 };
 
 /**
- * CursorPage[TodoRead]
+ * CursorPage[TaskRead]
  */
-export type CursorPageTodoRead = {
+export type CursorPageTaskRead = {
     /**
      * Items
      */
-    items: Array<TodoRead>;
+    items: Array<TaskRead>;
     /**
      * Nextcursor
      */
@@ -44,6 +44,20 @@ export type CursorPageUserRead = {
      * Nextcursor
      */
     nextCursor: string | null;
+};
+
+/**
+ * DayCount
+ */
+export type DayCount = {
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -207,9 +221,9 @@ export type ResetPasswordRequest = {
 export type Role = 'member' | 'admin';
 
 /**
- * TodoCreate
+ * TaskCreate
  */
-export type TodoCreate = {
+export type TaskCreate = {
     /**
      * Title
      */
@@ -218,12 +232,17 @@ export type TodoCreate = {
      * Description
      */
     description?: string | null;
+    status?: TaskStatus;
+    /**
+     * Dueat
+     */
+    dueAt?: string | null;
 };
 
 /**
- * TodoRead
+ * TaskRead
  */
-export type TodoRead = {
+export type TaskRead = {
     /**
      * Id
      */
@@ -236,10 +255,11 @@ export type TodoRead = {
      * Description
      */
     description: string | null;
+    status: TaskStatus;
     /**
-     * Completed
+     * Dueat
      */
-    completed: boolean;
+    dueAt: string | null;
     /**
      * Createdat
      */
@@ -251,11 +271,55 @@ export type TodoRead = {
 };
 
 /**
- * TodoUpdate
- *
- * `title` and `completed` cannot be nulled; `description` can (it clears the value).
+ * TaskStats
  */
-export type TodoUpdate = {
+export type TaskStats = {
+    byStatus: TaskStatusCounts;
+    /**
+     * Overdue
+     *
+     * Past their due time and not done.
+     */
+    overdue: number;
+    /**
+     * Createdbyday
+     *
+     * The last 14 days, oldest first, today last.
+     */
+    createdByDay: Array<DayCount>;
+};
+
+/**
+ * TaskStatus
+ */
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
+
+/**
+ * TaskStatusCounts
+ *
+ * Keys are the `TaskStatus` values themselves.
+ */
+export type TaskStatusCounts = {
+    /**
+     * Todo
+     */
+    TODO: number;
+    /**
+     * In Progress
+     */
+    IN_PROGRESS: number;
+    /**
+     * Done
+     */
+    DONE: number;
+};
+
+/**
+ * TaskUpdate
+ *
+ * `title` and `status` cannot be nulled; `description` and `due_at` can (it clears them).
+ */
+export type TaskUpdate = {
     /**
      * Title
      */
@@ -264,10 +328,11 @@ export type TodoUpdate = {
      * Description
      */
     description?: string | null;
+    status?: TaskStatus;
     /**
-     * Completed
+     * Dueat
      */
-    completed?: boolean;
+    dueAt?: string | null;
 };
 
 /**
@@ -366,11 +431,11 @@ export type VerifyEmailRequest = {
 };
 
 /**
- * TodoChanged
+ * TaskChanged
  *
- * Sent to the owner (all their devices) after any todo write.
+ * Sent to the owner (all their devices) after any task write.
  */
-export type TodoChanged = {
+export type TaskChanged = {
     /**
      * Action
      */
@@ -379,14 +444,14 @@ export type TodoChanged = {
      * Id
      */
     id: string;
-    todo?: TodoRead | null;
+    task?: TaskRead | null;
 };
 
 /**
  * Socket.IO events sent by the server: event name -> payload.
  */
 export type RealtimeEvents = {
-    'todos.changed': TodoChanged;
+    'tasks.changed': TaskChanged;
 };
 
 /**
@@ -1270,7 +1335,7 @@ export type SendTestPushResponses = {
     202: unknown;
 };
 
-export type ListTodosData = {
+export type ListTasksData = {
     body?: never;
     path?: never;
     query?: {
@@ -1283,9 +1348,9 @@ export type ListTodosData = {
          */
         cursor?: string | null;
         /**
-         * Completed
+         * Status
          */
-        completed?: boolean | null;
+        status?: TaskStatus | null;
         /**
          * Q
          *
@@ -1293,10 +1358,10 @@ export type ListTodosData = {
          */
         q?: string | null;
     };
-    url: '/api/v1/todos';
+    url: '/api/v1/tasks';
 };
 
-export type ListTodosErrors = {
+export type ListTasksErrors = {
     /**
      * Bad Request
      */
@@ -1327,25 +1392,25 @@ export type ListTodosErrors = {
     429: ErrorResponse;
 };
 
-export type ListTodosError = ListTodosErrors[keyof ListTodosErrors];
+export type ListTasksError = ListTasksErrors[keyof ListTasksErrors];
 
-export type ListTodosResponses = {
+export type ListTasksResponses = {
     /**
      * Successful Response
      */
-    200: CursorPageTodoRead;
+    200: CursorPageTaskRead;
 };
 
-export type ListTodosResponse = ListTodosResponses[keyof ListTodosResponses];
+export type ListTasksResponse = ListTasksResponses[keyof ListTasksResponses];
 
-export type CreateTodoData = {
-    body: TodoCreate;
+export type CreateTaskData = {
+    body: TaskCreate;
     path?: never;
     query?: never;
-    url: '/api/v1/todos';
+    url: '/api/v1/tasks';
 };
 
-export type CreateTodoErrors = {
+export type CreateTaskErrors = {
     /**
      * Bad Request
      */
@@ -1376,30 +1441,86 @@ export type CreateTodoErrors = {
     429: ErrorResponse;
 };
 
-export type CreateTodoError = CreateTodoErrors[keyof CreateTodoErrors];
+export type CreateTaskError = CreateTaskErrors[keyof CreateTaskErrors];
 
-export type CreateTodoResponses = {
+export type CreateTaskResponses = {
     /**
      * Successful Response
      */
-    201: TodoRead;
+    201: TaskRead;
 };
 
-export type CreateTodoResponse = CreateTodoResponses[keyof CreateTodoResponses];
+export type CreateTaskResponse = CreateTaskResponses[keyof CreateTaskResponses];
 
-export type DeleteTodoData = {
+export type GetTaskStatsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Utcoffset
+         *
+         * Minutes east of UTC, so that a day is the caller's day.
+         */
+        utcOffset?: number;
+    };
+    url: '/api/v1/tasks/stats';
+};
+
+export type GetTaskStatsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: ErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: ErrorResponse;
+    /**
+     * Not Found
+     */
+    404: ErrorResponse;
+    /**
+     * Conflict
+     */
+    409: ErrorResponse;
+    /**
+     * Unprocessable Content
+     */
+    422: ErrorResponse;
+    /**
+     * Too Many Requests
+     */
+    429: ErrorResponse;
+};
+
+export type GetTaskStatsError = GetTaskStatsErrors[keyof GetTaskStatsErrors];
+
+export type GetTaskStatsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskStats;
+};
+
+export type GetTaskStatsResponse = GetTaskStatsResponses[keyof GetTaskStatsResponses];
+
+export type DeleteTaskData = {
     body?: never;
     path: {
         /**
-         * Todoid
+         * Taskid
          */
-        todoId: string;
+        taskId: string;
     };
     query?: never;
-    url: '/api/v1/todos/{todoId}';
+    url: '/api/v1/tasks/{taskId}';
 };
 
-export type DeleteTodoErrors = {
+export type DeleteTaskErrors = {
     /**
      * Bad Request
      */
@@ -1430,30 +1551,30 @@ export type DeleteTodoErrors = {
     429: ErrorResponse;
 };
 
-export type DeleteTodoError = DeleteTodoErrors[keyof DeleteTodoErrors];
+export type DeleteTaskError = DeleteTaskErrors[keyof DeleteTaskErrors];
 
-export type DeleteTodoResponses = {
+export type DeleteTaskResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type DeleteTodoResponse = DeleteTodoResponses[keyof DeleteTodoResponses];
+export type DeleteTaskResponse = DeleteTaskResponses[keyof DeleteTaskResponses];
 
-export type GetTodoData = {
+export type GetTaskData = {
     body?: never;
     path: {
         /**
-         * Todoid
+         * Taskid
          */
-        todoId: string;
+        taskId: string;
     };
     query?: never;
-    url: '/api/v1/todos/{todoId}';
+    url: '/api/v1/tasks/{taskId}';
 };
 
-export type GetTodoErrors = {
+export type GetTaskErrors = {
     /**
      * Bad Request
      */
@@ -1484,30 +1605,30 @@ export type GetTodoErrors = {
     429: ErrorResponse;
 };
 
-export type GetTodoError = GetTodoErrors[keyof GetTodoErrors];
+export type GetTaskError = GetTaskErrors[keyof GetTaskErrors];
 
-export type GetTodoResponses = {
+export type GetTaskResponses = {
     /**
      * Successful Response
      */
-    200: TodoRead;
+    200: TaskRead;
 };
 
-export type GetTodoResponse = GetTodoResponses[keyof GetTodoResponses];
+export type GetTaskResponse = GetTaskResponses[keyof GetTaskResponses];
 
-export type UpdateTodoData = {
-    body: TodoUpdate;
+export type UpdateTaskData = {
+    body: TaskUpdate;
     path: {
         /**
-         * Todoid
+         * Taskid
          */
-        todoId: string;
+        taskId: string;
     };
     query?: never;
-    url: '/api/v1/todos/{todoId}';
+    url: '/api/v1/tasks/{taskId}';
 };
 
-export type UpdateTodoErrors = {
+export type UpdateTaskErrors = {
     /**
      * Bad Request
      */
@@ -1538,13 +1659,13 @@ export type UpdateTodoErrors = {
     429: ErrorResponse;
 };
 
-export type UpdateTodoError = UpdateTodoErrors[keyof UpdateTodoErrors];
+export type UpdateTaskError = UpdateTaskErrors[keyof UpdateTaskErrors];
 
-export type UpdateTodoResponses = {
+export type UpdateTaskResponses = {
     /**
      * Successful Response
      */
-    200: TodoRead;
+    200: TaskRead;
 };
 
-export type UpdateTodoResponse = UpdateTodoResponses[keyof UpdateTodoResponses];
+export type UpdateTaskResponse = UpdateTaskResponses[keyof UpdateTaskResponses];

@@ -45,6 +45,9 @@
       --color-sidebar-accent-foreground: oklch(0.205 0 0);
       --color-sidebar-border: oklch(0.922 0 0);
       --color-sidebar-ring: oklch(0.708 0 0);
+      --color-success: oklch(0.56 0.15 150);
+      --color-warning: oklch(0.6 0.15 60);
+      --color-info: oklch(0.55 0.18 255);
     }
     @variant dark {
       --color-background: oklch(0.145 0 0);
@@ -78,6 +81,9 @@
       --color-sidebar-accent-foreground: oklch(0.985 0 0);
       --color-sidebar-border: oklch(1 0 0 / 10%);
       --color-sidebar-ring: oklch(0.556 0 0);
+      --color-success: oklch(0.74 0.16 150);
+      --color-warning: oklch(0.8 0.15 75);
+      --color-info: oklch(0.72 0.14 250);
     }
   }
 }

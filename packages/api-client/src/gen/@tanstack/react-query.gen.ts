@@ -4,8 +4,8 @@ import { type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutation
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { changePassword, createTodo, deleteMe, deleteTodo, forgotPassword, getMe, getTodo, healthCheck, listTodos, listUsers, login, logout, type Options, refreshToken, register, registerPushDevice, resendVerification, resetPassword, sendTestPush, unregisterPushDevice, updateMe, updateTodo, verifyEmail } from '../sdk.gen';
-import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateTodoData, CreateTodoError, CreateTodoResponse, DeleteMeData, DeleteMeError, DeleteMeResponse, DeleteTodoData, DeleteTodoError, DeleteTodoResponse, ForgotPasswordData, ForgotPasswordError, ForgotPasswordResponse, GetMeData, GetMeError, GetMeResponse, GetTodoData, GetTodoError, GetTodoResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, ListTodosData, ListTodosError, ListTodosResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterPushDeviceData, RegisterPushDeviceError, RegisterPushDeviceResponse, RegisterResponse, ResendVerificationData, ResendVerificationError, ResendVerificationResponse, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, SendTestPushData, SendTestPushError, UnregisterPushDeviceData, UnregisterPushDeviceError, UnregisterPushDeviceResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTodoData, UpdateTodoError, UpdateTodoResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse } from '../types.gen';
+import { changePassword, createTask, deleteMe, deleteTask, forgotPassword, getMe, getTask, getTaskStats, healthCheck, listTasks, listUsers, login, logout, type Options, refreshToken, register, registerPushDevice, resendVerification, resetPassword, sendTestPush, unregisterPushDevice, updateMe, updateTask, verifyEmail } from '../sdk.gen';
+import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CreateTaskData, CreateTaskError, CreateTaskResponse, DeleteMeData, DeleteMeError, DeleteMeResponse, DeleteTaskData, DeleteTaskError, DeleteTaskResponse, ForgotPasswordData, ForgotPasswordError, ForgotPasswordResponse, GetMeData, GetMeError, GetMeResponse, GetTaskData, GetTaskError, GetTaskResponse, GetTaskStatsData, GetTaskStatsError, GetTaskStatsResponse, HealthCheckData, HealthCheckError, HealthCheckResponse, ListTasksData, ListTasksError, ListTasksResponse, ListUsersData, ListUsersError, ListUsersResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, RefreshTokenData, RefreshTokenError, RefreshTokenResponse, RegisterData, RegisterError, RegisterPushDeviceData, RegisterPushDeviceError, RegisterPushDeviceResponse, RegisterResponse, ResendVerificationData, ResendVerificationError, ResendVerificationResponse, ResetPasswordData, ResetPasswordError, ResetPasswordResponse, SendTestPushData, SendTestPushError, UnregisterPushDeviceData, UnregisterPushDeviceError, UnregisterPushDeviceResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateTaskData, UpdateTaskError, UpdateTaskResponse, VerifyEmailData, VerifyEmailError, VerifyEmailResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -395,14 +395,14 @@ export const sendTestPushMutation = (options?: Partial<Options<SendTestPushData>
     return mutationOptions;
 };
 
-export const listTodosQueryKey = (options?: Options<ListTodosData>) => createQueryKey('listTodos', options);
+export const listTasksQueryKey = (options?: Options<ListTasksData>) => createQueryKey('listTasks', options);
 
 /**
- * List Todos
+ * List Tasks
  */
-export const listTodosOptions = (options?: Options<ListTodosData>) => queryOptions<ListTodosResponse, AxiosError<ListTodosError>, ListTodosResponse, ReturnType<typeof listTodosQueryKey>>({
+export const listTasksOptions = (options?: Options<ListTasksData>) => queryOptions<ListTasksResponse, AxiosError<ListTasksError>, ListTasksResponse, ReturnType<typeof listTasksQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listTodos({
+        const { data } = await listTasks({
             ...options,
             ...queryKey[0],
             signal,
@@ -410,27 +410,27 @@ export const listTodosOptions = (options?: Options<ListTodosData>) => queryOptio
         });
         return data;
     },
-    queryKey: listTodosQueryKey(options)
+    queryKey: listTasksQueryKey(options)
 });
 
-export const listTodosInfiniteQueryKey = (options?: Options<ListTodosData>): QueryKey<Options<ListTodosData>> => createQueryKey('listTodos', options, true);
+export const listTasksInfiniteQueryKey = (options?: Options<ListTasksData>): QueryKey<Options<ListTasksData>> => createQueryKey('listTasks', options, true);
 
 /**
- * List Todos
+ * List Tasks
  */
-export const listTodosInfiniteOptions = (options?: Options<ListTodosData>) => {
-    const opts = infiniteQueryOptions<ListTodosResponse, AxiosError<ListTodosError>, InfiniteData<ListTodosResponse>, QueryKey<Options<ListTodosData>>, string | null | Pick<QueryKey<Options<ListTodosData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+export const listTasksInfiniteOptions = (options?: Options<ListTasksData>) => {
+    const opts = infiniteQueryOptions<ListTasksResponse, AxiosError<ListTasksError>, InfiniteData<ListTasksResponse>, QueryKey<Options<ListTasksData>>, string | null | Pick<QueryKey<Options<ListTasksData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
     // @ts-ignore
     {
         queryFn: async ({ pageParam, queryKey, signal }) => {
             // @ts-ignore
-            const page: Pick<QueryKey<Options<ListTodosData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+            const page: Pick<QueryKey<Options<ListTasksData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
                 query: {
                     cursor: pageParam
                 }
             };
             const params = createInfiniteParams(queryKey, page);
-            const { data } = await listTodos({
+            const { data } = await listTasks({
                 ...options,
                 ...params,
                 signal,
@@ -438,18 +438,18 @@ export const listTodosInfiniteOptions = (options?: Options<ListTodosData>) => {
             });
             return data;
         },
-        queryKey: listTodosInfiniteQueryKey(options)
+        queryKey: listTasksInfiniteQueryKey(options)
     });
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
 /**
- * Create Todo
+ * Create Task
  */
-export const createTodoMutation = (options?: Partial<Options<CreateTodoData>>): UseMutationOptions<CreateTodoResponse, AxiosError<CreateTodoError>, Options<CreateTodoData>> => {
-    const mutationOptions: UseMutationOptions<CreateTodoResponse, AxiosError<CreateTodoError>, Options<CreateTodoData>> = {
+export const createTaskMutation = (options?: Partial<Options<CreateTaskData>>): UseMutationOptions<CreateTaskResponse, AxiosError<CreateTaskError>, Options<CreateTaskData>> => {
+    const mutationOptions: UseMutationOptions<CreateTaskResponse, AxiosError<CreateTaskError>, Options<CreateTaskData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await createTodo({
+            const { data } = await createTask({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -460,31 +460,14 @@ export const createTodoMutation = (options?: Partial<Options<CreateTodoData>>): 
     return mutationOptions;
 };
 
-/**
- * Delete Todo
- */
-export const deleteTodoMutation = (options?: Partial<Options<DeleteTodoData>>): UseMutationOptions<DeleteTodoResponse, AxiosError<DeleteTodoError>, Options<DeleteTodoData>> => {
-    const mutationOptions: UseMutationOptions<DeleteTodoResponse, AxiosError<DeleteTodoError>, Options<DeleteTodoData>> = {
-        mutationFn: async (fnOptions) => {
-            const { data } = await deleteTodo({
-                ...options,
-                ...fnOptions,
-                throwOnError: true
-            });
-            return data;
-        }
-    };
-    return mutationOptions;
-};
-
-export const getTodoQueryKey = (options: Options<GetTodoData>) => createQueryKey('getTodo', options);
+export const getTaskStatsQueryKey = (options?: Options<GetTaskStatsData>) => createQueryKey('getTaskStats', options);
 
 /**
- * Get Todo
+ * Get Task Stats
  */
-export const getTodoOptions = (options: Options<GetTodoData>) => queryOptions<GetTodoResponse, AxiosError<GetTodoError>, GetTodoResponse, ReturnType<typeof getTodoQueryKey>>({
+export const getTaskStatsOptions = (options?: Options<GetTaskStatsData>) => queryOptions<GetTaskStatsResponse, AxiosError<GetTaskStatsError>, GetTaskStatsResponse, ReturnType<typeof getTaskStatsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await getTodo({
+        const { data } = await getTaskStats({
             ...options,
             ...queryKey[0],
             signal,
@@ -492,16 +475,51 @@ export const getTodoOptions = (options: Options<GetTodoData>) => queryOptions<Ge
         });
         return data;
     },
-    queryKey: getTodoQueryKey(options)
+    queryKey: getTaskStatsQueryKey(options)
 });
 
 /**
- * Update Todo
+ * Delete Task
  */
-export const updateTodoMutation = (options?: Partial<Options<UpdateTodoData>>): UseMutationOptions<UpdateTodoResponse, AxiosError<UpdateTodoError>, Options<UpdateTodoData>> => {
-    const mutationOptions: UseMutationOptions<UpdateTodoResponse, AxiosError<UpdateTodoError>, Options<UpdateTodoData>> = {
+export const deleteTaskMutation = (options?: Partial<Options<DeleteTaskData>>): UseMutationOptions<DeleteTaskResponse, AxiosError<DeleteTaskError>, Options<DeleteTaskData>> => {
+    const mutationOptions: UseMutationOptions<DeleteTaskResponse, AxiosError<DeleteTaskError>, Options<DeleteTaskData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await updateTodo({
+            const { data } = await deleteTask({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getTaskQueryKey = (options: Options<GetTaskData>) => createQueryKey('getTask', options);
+
+/**
+ * Get Task
+ */
+export const getTaskOptions = (options: Options<GetTaskData>) => queryOptions<GetTaskResponse, AxiosError<GetTaskError>, GetTaskResponse, ReturnType<typeof getTaskQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTask({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTaskQueryKey(options)
+});
+
+/**
+ * Update Task
+ */
+export const updateTaskMutation = (options?: Partial<Options<UpdateTaskData>>): UseMutationOptions<UpdateTaskResponse, AxiosError<UpdateTaskError>, Options<UpdateTaskData>> => {
+    const mutationOptions: UseMutationOptions<UpdateTaskResponse, AxiosError<UpdateTaskError>, Options<UpdateTaskData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateTask({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

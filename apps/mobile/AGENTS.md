@@ -18,9 +18,9 @@ src/
   app/                       Expo Router routes only (every file is a screen)
     _layout.tsx              setupApp, fonts, splash, Uniwind theme, Stack.Protected guards, PortalHost
     (auth)/                  login, register, forgot-password, reset-password (guest-only; index redirects to /login) — same paths as web
-    (app)/                   NativeTabs: index (todos), profile (signed-in only)
+    (app)/                   NativeTabs: index (tasks), profile (signed-in only)
     verify-email.tsx         top level, outside both Stack.Protected guards (a link works signed in or out)
-  features/<feature>/components/   feature UI: auth, todos, preferences, notifications
+  features/<feature>/components/   feature UI: auth, tasks, preferences, notifications
   features/<feature>/hooks/        mobile-only hooks of one feature (use-push-registration.ts)
   components/ui/             React Native Reusables components (CLI-managed, aligned to vega)
   components/form/           FormInput, FormRootError (RHF bindings, translated errors)
@@ -35,7 +35,7 @@ src/
 
 ## Rules
 
-- Navigation: Expo Router only. Links and redirects take their path from `routes` in `src/lib/routes.ts` (a string path is an ast-grep error, `app-route-from-map`). A screen with a parameter gets its own entry (``todo: (id: string) => `/todos/${id}` as const``); never extend a route by hand (`${routes.todos()}/…` is also an error). Auth gating is done with `Stack.Protected` in `src/app/_layout.tsx` based on `useAuthStore`; do not add manual redirects in screens.
+- Navigation: Expo Router only. Links and redirects take their path from `routes` in `src/lib/routes.ts` (a string path is an ast-grep error, `app-route-from-map`). A screen with a parameter gets its own entry (``task: (id: string) => `/tasks/${id}` as const``); never extend a route by hand (`${routes.tasks()}/…` is also an error). Auth gating is done with `Stack.Protected` in `src/app/_layout.tsx` based on `useAuthStore`; do not add manual redirects in screens.
 - Data: hooks from `@repo/core/<feature>`. Missing hook → add it to `packages/core`. Never call `axios`/`fetch` directly for the backend. Lists use `FlatList` + `RefreshControl` with `onEndReached` → `fetchNextPage()` (cursor pagination); call `useRefreshOnFocus(refetch)` on tab screens. Destructive actions confirm with `Alert.alert` (native, no extra dependency).
 - Forms: take `{ form, onSubmit }` from the core form hook (`useLoginForm()`…) and render `FormInput` + `FormRootError`; wire submit as `onPress={() => onSubmit()}`. Never re-implement submit or error mapping in a screen.
 - UI: React Native Reusables (`npx @react-native-reusables/cli@latest add <name>`), never hand-copied. Answer **No** to overwrite prompts. Text must be wrapped in `<Text>` from `@/components/design-system/text` (`variant`, `tone`, `struck`); icons use `@/components/design-system/icon` (`tone`). A call site may only place a generated part (margins, flex, size): colour, shape and type belong to a variant in `components/design-system/` (`shadcn/no-restyle`).

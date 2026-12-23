@@ -8,7 +8,7 @@ import { Text } from '@/components/design-system/text';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 
-/** Shown above the todo list while the account has not confirmed its email. */
+/** Shown above the task list while the account has not confirmed its email. */
 export function UnverifiedBanner() {
   const { t } = useTranslation();
   const user = useCurrentUser().data;

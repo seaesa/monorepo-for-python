@@ -4,7 +4,7 @@ import { signUp, test } from './fixtures';
 
 const SIGNED_OUT = [routes.login(), routes.register(), routes.forgotPassword()];
 // Every page without a parameter. A page with one gets its own test that creates the record.
-const SIGNED_IN = [routes.todos()];
+const SIGNED_IN = [routes.overview(), routes.tasks()];
 
 test('every signed-out page loads without an error', async ({ page }) => {
   for (const path of SIGNED_OUT) {

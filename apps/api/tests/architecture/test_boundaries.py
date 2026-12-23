@@ -107,7 +107,7 @@ MODULE_DEPS: dict[str, set[str]] = {
     "auth": {"notifications", "users"},
     "health": set(),
     "notifications": set(),
-    "todos": set(),
+    "tasks": set(),
     "users": set(),
 }
 # The request guard every router uses, like a framework dependency.

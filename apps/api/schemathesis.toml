@@ -13,7 +13,7 @@ unsupported_method.enabled = false
 
 [[operations]]
 # A cursor is opaque: only values the API issued are valid, which a schema cannot express.
-include-path-regex = "^/api/v1/todos$"
+include-path-regex = "^/api/v1/tasks$"
 include-method = "GET"
 checks.positive_data_acceptance.enabled = false
 

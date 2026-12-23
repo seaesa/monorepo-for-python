@@ -99,7 +99,7 @@ ignore = [
     "TD002",   # author tag: git blame knows the author
     "B008",    # FastAPI `Depends(...)` in defaults
     "E501",    # line length is handled by `ruff format`
-    "FAST003", # false positive: path params use `Annotated[..., Path(alias="todoId")]`
+    "FAST003", # false positive: path params use `Annotated[..., Path(alias="taskId")]`
     "TRY003",  # domain errors carry an English fallback message by design
 ]
 
@@ -279,7 +279,7 @@ forbidden_modules = ["app.modules"]
 [[tool.importlinter.contracts]]
 name = "inside a module: router -> service -> repository -> models"
 type = "layers"
-containers = ["app.modules.auth", "app.modules.health", "app.modules.notifications", "app.modules.todos", "app.modules.users"]
+containers = ["app.modules.auth", "app.modules.health", "app.modules.notifications", "app.modules.tasks", "app.modules.users"]
 layers = ["(router)", "(service)", "(repository)", "(models)"]
 # Composition roots: they collect every module to build the DI containers.
 ignore_imports = ["app.core.worker_container -> app.modules", "app.core.ioc -> app.modules"]

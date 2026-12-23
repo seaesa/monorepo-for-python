@@ -12,7 +12,7 @@ def generate_operation_id(route: APIRoute) -> str:
     """Use the handler function name as operationId.
 
     The generated TS client derives SDK / React Query names from it
-    (`list_todos` -> `listTodos`, `listTodosOptions`), so handler names must be
+    (`list_tasks` -> `listTasks`, `listTasksOptions`), so handler names must be
     unique across the whole API. `tests/test_openapi.py` enforces this.
     """
     return route.name

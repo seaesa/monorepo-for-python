@@ -101,24 +101,24 @@ class UsersApi(BaseApi):
         return await self._get("/users")
 
 
-class TodosApi(BaseApi):
-    async def create(self, title: str, *, description: str | None = None) -> Response:
-        payload: dict[str, Any] = {"title": title}
-        if description is not None:
-            payload["description"] = description
-        return await self._post("/todos", payload)
+class TasksApi(BaseApi):
+    async def create(self, title: str, **fields: Any) -> Response:
+        return await self._post("/tasks", {"title": title, **fields})
 
-    async def get(self, todo_id: str) -> Response:
-        return await self._get(f"/todos/{todo_id}")
+    async def get(self, task_id: str) -> Response:
+        return await self._get(f"/tasks/{task_id}")
 
     async def list(self, **params: Any) -> Response:
-        return await self._get("/todos", params=params)
+        return await self._get("/tasks", params=params)
 
-    async def update(self, todo_id: str, changes: dict[str, Any]) -> Response:
-        return await self._patch(f"/todos/{todo_id}", changes)
+    async def stats(self, **params: Any) -> Response:
+        return await self._get("/tasks/stats", params=params)
 
-    async def delete(self, todo_id: str) -> Response:
-        return await self._delete(f"/todos/{todo_id}")
+    async def update(self, task_id: str, changes: dict[str, Any]) -> Response:
+        return await self._patch(f"/tasks/{task_id}", changes)
+
+    async def delete(self, task_id: str) -> Response:
+        return await self._delete(f"/tasks/{task_id}")
 
 
 class NotificationsApi(BaseApi):

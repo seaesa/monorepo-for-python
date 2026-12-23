@@ -48,15 +48,15 @@ share `hooks.ts` until the file passes ~300 lines; then split by sub-domain (`ho
 
 ### A folder
 
-- An area gets its folder: four files in one folder starting with the same word (`todo-list`,
-  `todo-row`, `todo-filter`, `todo`) move into `todo/`, unless the word names the folder already.
+- An area gets its folder: four files in one folder starting with the same word (`task-list`,
+  `task-row`, `task-filter`, `task`) move into `task/`, unless the word names the folder already.
 - Name a split file after what it holds; never `utils`, `helpers`, `x-a`/`x-b` or `x-parts`.
-- At most three folders inside a feature; a spec has the same name as the file it tests (several specs for one file are `<file>.<scenario>.spec.ts`); package specs sit beside that file, web and mobile specs in a `__tests__/` folder beside it. Grouping reads `todos` and `todo-sections` as one word.
+- At most three folders inside a feature; a spec has the same name as the file it tests (several specs for one file are `<file>.<scenario>.spec.ts`); package specs sit beside that file, web and mobile specs in a `__tests__/` folder beside it. Grouping reads `tasks` and `task-sections` as one word.
 - No cap on files per folder. Checked by `groups`, `forbid` and `pairs` in `structure.config.json`.
 
 ### A component
 
-- Named after what it shows: `TodoList`, `UnverifiedBanner`, `DeviceSection` — not after
+- Named after what it shows: `TaskList`, `UnverifiedBanner`, `DeviceSection` — not after
   where it is used (`ProfileBottom`) or how it looks (`BlueCard`).
 - One exported component per file; small private sub-components may sit in the same file when
   only that component uses them.
@@ -69,7 +69,7 @@ share `hooks.ts` until the file passes ~300 lines; then split by sub-domain (`ho
   (`nextCursor`, `pageSize`).
 - Booleans read as a question: `isPending`, `hasNextPage`, `canDelete`, `shouldRetry`.
 - Units in the name when ambiguous: `timeoutMs`, `ttlSeconds`, `amountMinor`.
-- Collections are plural (`todos`), maps say what maps to what (`titlesByToken`).
+- Collections are plural (`tasks`), maps say what maps to what (`titlesByToken`).
 - Avoid generic names (`data`, `info`, `item`, `handle`, `utils`, `helpers`, `manager`) unless the
   scope is a few lines.
 
@@ -88,7 +88,7 @@ share `hooks.ts` until the file passes ~300 lines; then split by sub-domain (`ho
 
 ### Backend
 
-- Module = business capability (`todos`, `notifications`), plural noun.
+- Module = business capability (`tasks`, `notifications`), plural noun.
 - Classes: `<Entity>` model, `<Entity>Read/Create/Update/Filter` schemas,
   `<Entity>Repository`, `<Module>Service` (e.g. `NotificationService`).
 - Route handler = `verb_noun` (`register_push_device`); it becomes the SDK function name, so
@@ -184,7 +184,7 @@ wrong thing?_ If yes, test it at the lowest layer that owns the rule. If no, don
 
 | Worth a test                                                     | Not worth a test                                  |
 | ---------------------------------------------------------------- | ------------------------------------------------- |
-| A user cannot read or change another user's todo                 | A button renders                                  |
+| A user cannot read or change another user's task                 | A button renders                                  |
 | Changing the password signs out every device and stops pushes    | A component passes props through                  |
 | A duplicate email answers `409 email_taken` on the `email` field | The generated client builds the right URL         |
 | A 401 triggers one refresh for many concurrent requests          | Tailwind classes                                  |
@@ -202,7 +202,7 @@ what tools check:
 - Early returns over nested conditionals; no nested ternaries (lint enforces).
 - Functions with more than four parameters take an options object.
 - Prefer `interface` for object shapes and `type` for unions; derive types from the generated
-  client (`TodoRead`, `Pick<TodoUpdate, "title">`) instead of redeclaring them.
+  client (`TaskRead`, `Pick<TaskUpdate, "title">`) instead of redeclaring them.
 - No `any`, no non-null `!` outside tests, no `as` casts to silence the compiler; fix the type
   with a guard (`typeof`, `Object.hasOwn`, `resolveLocale`, `.find`). `no-unsafe-type-assertion`
   enforces it; a cast a library's types force on you gets a disable comment saying which.

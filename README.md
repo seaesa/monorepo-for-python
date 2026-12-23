@@ -15,7 +15,7 @@
 - **Auth end to end:** register → verification email → login, refresh-token rotation with family
   revocation (reuse is detected), password reset and change, account deletion, optional soft
   verification gate, rate limiting on credential endpoints.
-- **A reference feature (`todos`)** with ownership checks, cursor pagination, optimistic
+- **A reference feature (`tasks`)** with ownership checks, cursor pagination, optimistic
   updates and realtime sync over Socket.IO.
 - **Mobile platform:** push notifications (per-device language, dead-token cleanup), foreground
   location, EAS builds (APK, AAB, IPA) attached to a GitHub Release on every `v*` tag.
@@ -54,7 +54,7 @@ Verification and reset emails land in Mailpit at http://localhost:8025 (the dev 
 | ---------------------------------------------------- | ----------------------------------------------------------------------- |
 | [AGENTS.md](./AGENTS.md)                             | Rules, layering, "where does new code go", commands, definition of done |
 | [docs/architecture.md](docs/architecture.md)         | Request lifecycle, auth, realtime, data access, observability           |
-| [docs/adding-a-feature.md](docs/adding-a-feature.md) | End-to-end walkthrough using `todos` as the template                    |
+| [docs/adding-a-feature.md](docs/adding-a-feature.md) | End-to-end walkthrough using `tasks` as the template                    |
 | [docs/testing.md](docs/testing.md)                   | What deserves a test, backend and core suites, CI jobs                  |
 | [docs/deployment.md](docs/deployment.md)             | Containers, env vars, scaling, security, mobile releases (EAS)          |
 | [docs/conventions.md](docs/conventions.md)           | How to decide names, placement, comments and tests                      |
@@ -68,4 +68,4 @@ pnpm codegen   # FastAPI OpenAPI → packages/api-client (types, zod, sdk, react
 Run it after any backend schema/route change and commit the result; CI fails if it is stale.
 Same for `pnpm theme` after editing `packages/theme/src/tokens.ts`.
 
-Commits go through git hooks (lefthook): staged files are formatted (oxfmt, ruff), linted (oxlint) and spell-checked, messages follow Conventional Commits (`feat(todos): …`). `pnpm check` runs every gate CI runs; make it pass before pushing.
+Commits go through git hooks (lefthook): staged files are formatted (oxfmt, ruff), linted (oxlint) and spell-checked, messages follow Conventional Commits (`feat(tasks): …`). `pnpm check` runs every gate CI runs; make it pass before pushing.

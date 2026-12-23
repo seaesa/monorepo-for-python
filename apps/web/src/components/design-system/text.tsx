@@ -12,6 +12,7 @@ const textVariants = cva('', {
       lg: 'text-lg',
       xl: 'text-xl',
       '2xl': 'text-2xl',
+      '3xl': 'text-3xl',
     },
     tone: {
       default: 'text-foreground',
@@ -28,6 +29,8 @@ const textVariants = cva('', {
     isItalic: { true: 'italic' },
     /** Capitalise the first letter only, e.g. a weekday name from Intl. */
     isCapitalized: { true: 'first-letter:uppercase' },
+    /** Digits of one width, for figures that line up or change. */
+    isNumeric: { true: 'tracking-tight tabular-nums' },
     isTight: { true: 'leading-tight' },
     /** Underlined while the pointer is over the enclosing `group`, e.g. a tile that is a link. */
     isLinkLabel: { true: 'group-hover:underline' },

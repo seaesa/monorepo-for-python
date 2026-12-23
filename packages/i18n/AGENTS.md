@@ -6,7 +6,7 @@
   after a backend adds a code and `pnpm codegen` runs, typecheck fails until it is translated here.
 - `validation.<pydanticType>` translates server-side 422 field errors (`string_too_short`, …),
   interpolated with the error `params` (`{{min_length}}`).
-- Keys are grouped by feature (`auth`, `todos`, `profile`, `device`) + shared (`common`, `settings`,
+- Keys are grouped by feature (`auth`, `tasks`, `profile`, `device`) + shared (`common`, `settings`,
   `languages`, `validation`, `errors`). Interpolation `{{name}}`, plurals `key_one` / `key_other`.
 - `i18n` is a single, synchronously initialised instance (resources bundled). Language is driven by
   the preferences store in `@repo/core` — never call `i18n.changeLanguage` from apps; use

@@ -13,6 +13,7 @@ export * from './lib/date';
 export * from './lib/form';
 export * from './hooks/use-api-form';
 export * from './lib/number';
+export * from './lib/stats';
 
 export interface SetupOptions {
   apiUrl: string;

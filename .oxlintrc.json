@@ -29,6 +29,11 @@
   },
   "overrides": [
     {
+      // shadcn's sidebar (locked in components/ui) imports useIsMobile from this path.
+      "files": ["apps/web/src/hooks/use-mobile.ts"],
+      "rules": { "repo/file-export-name": "off" }
+    },
+    {
       "files": ["packages/core/src/**"],
       "rules": {
         "repo/hook-file": [

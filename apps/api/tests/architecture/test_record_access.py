@@ -23,12 +23,12 @@ class Fixture:
     kept: Callable[[Actor, str], Awaitable[bool]]
 
 
-async def _todo(owner: Actor) -> str:
-    return str((await owner.todos.create("Mine")).json()["id"])
+async def _task(owner: Actor) -> str:
+    return str((await owner.tasks.create("Mine")).json()["id"])
 
 
-async def _todo_kept(owner: Actor, todo_id: str) -> bool:
-    return (await owner.todos.get(todo_id)).status_code == 200
+async def _task_kept(owner: Actor, task_id: str) -> bool:
+    return (await owner.tasks.get(task_id)).status_code == 200
 
 
 async def _device(owner: Actor) -> str:
@@ -50,7 +50,7 @@ async def test_another_user_cannot_reach_a_record(
 ) -> None:
     # A new `{param}` with no entry here fails the test, so a new resource ships with this check.
     fixtures = {
-        "todoId": Fixture(_todo, _todo_kept),
+        "taskId": Fixture(_task, _task_kept),
         "token": Fixture(_device, _device_kept(push_outbox)),
     }
     bob = await accounts.sign_up(BOB)
